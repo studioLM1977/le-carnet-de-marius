@@ -36,7 +36,7 @@ interface MusicBoxContextValue {
   closeDrawer: () => void;
 }
 
-const DEFAULT_VOLUME = 0.36;
+const DEFAULT_VOLUME = 0.72;
 
 const MusicBoxContext = createContext<MusicBoxContextValue>({
   currentTrackId: null,
@@ -93,12 +93,12 @@ export function MusicBoxProvider({
     welcomeHandledRef.current = true;
     setAwaitingWelcomeGesture(false);
     if (musicBoxEngine.isPlaying()) {
-      musicBoxEngine.stop(0.25);
+      musicBoxEngine.stop(0.2);
       setIsPlaying(false);
     }
   }, []);
 
-  const stop = useCallback((fadeSec = 0.45) => {
+  const stop = useCallback((fadeSec = 0.35) => {
     welcomeHandledRef.current = true;
     setAwaitingWelcomeGesture(false);
     musicBoxEngine.stop(fadeSec);
@@ -117,14 +117,15 @@ export function MusicBoxProvider({
         setIsPlaying(false);
         return;
       }
-      const started = musicBoxEngine.playTrack(trackId, volume);
-      if (started) {
-        setCurrentTrackId(trackId);
-        setIsPlaying(true);
-        if (timerMinutes !== null && remainingSeconds === null) {
-          setRemainingSeconds(timerMinutes * 60);
+      musicBoxEngine.playTrack(trackId, volume, 0.55).then((started) => {
+        if (started) {
+          setCurrentTrackId(trackId);
+          setIsPlaying(true);
+          if (timerMinutes !== null && remainingSeconds === null) {
+            setRemainingSeconds(timerMinutes * 60);
+          }
         }
-      }
+      });
     },
     [currentTrackId, isPlaying, volume, timerMinutes, remainingSeconds]
   );
@@ -133,26 +134,30 @@ export function MusicBoxProvider({
     welcomeHandledRef.current = true;
     setAwaitingWelcomeGesture(false);
     if (!currentTrackId) {
-      const started = musicBoxEngine.playTrack(DEFAULT_WELCOME_TRACK_ID, volume);
-      if (started) {
-        setCurrentTrackId(DEFAULT_WELCOME_TRACK_ID);
-        setIsPlaying(true);
-      }
+      musicBoxEngine
+        .playTrack(DEFAULT_WELCOME_TRACK_ID, volume, 0.65)
+        .then((started) => {
+          if (started) {
+            setCurrentTrackId(DEFAULT_WELCOME_TRACK_ID);
+            setIsPlaying(true);
+          }
+        });
       return;
     }
     if (isPlaying) {
       musicBoxEngine.stop(0.25);
       setIsPlaying(false);
     } else {
-      const started = musicBoxEngine.playTrack(currentTrackId, volume);
-      if (started) {
-        setIsPlaying(true);
-      }
+      musicBoxEngine.playTrack(currentTrackId, volume, 0.5).then((started) => {
+        if (started) {
+          setIsPlaying(true);
+        }
+      });
     }
   }, [currentTrackId, isPlaying, volume]);
 
   const setVolume = useCallback((nextVolume: number) => {
-    const clamped = Math.max(0, Math.min(1, nextVolume));
+    const clamped = Math.max(0.05, Math.min(1, nextVolume));
     setVolumeState(clamped);
     musicBoxEngine.setVolume(clamped);
   }, []);
@@ -165,7 +170,7 @@ export function MusicBoxProvider({
   const openDrawer = useCallback(() => setDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
-  // Gentle welcome lullaby on visit (autoplay-safe with one-time gesture unlock)
+  // Gentle welcome lullaby on visit (iOS-safe click / touchend / keydown unlock)
   useEffect(() => {
     if (!autoPlayOnVisit) {
       setAwaitingWelcomeGesture(false);
@@ -193,36 +198,38 @@ export function MusicBoxProvider({
           target?.closest('[data-voice-audio]') ||
           target?.closest('[data-play-welcome-music]')
         ) {
-          // Let the explicit button handler handle dismiss, voice, or play cleanly
           return;
         }
 
-        cleanup();
-        welcomeHandledRef.current = true;
-        setAwaitingWelcomeGesture(false);
-        const started = musicBoxEngine.playTrack(
-          DEFAULT_WELCOME_TRACK_ID,
-          volumeRef.current,
-          2.0
-        );
-        if (started) {
-          setCurrentTrackId(DEFAULT_WELCOME_TRACK_ID);
-          setIsPlaying(true);
-        }
+        // Must be called synchronously inside click/touchend/keydown stack for iOS Safari
+        musicBoxEngine
+          .playTrack(DEFAULT_WELCOME_TRACK_ID, volumeRef.current, 1.4)
+          .then((started) => {
+            if (cancelled || welcomeHandledRef.current) return;
+            if (started) {
+              cleanup();
+              welcomeHandledRef.current = true;
+              setAwaitingWelcomeGesture(false);
+              setCurrentTrackId(DEFAULT_WELCOME_TRACK_ID);
+              setIsPlaying(true);
+            }
+          });
       };
 
       const cleanup = () => {
-        window.removeEventListener('pointerdown', onFirstGesture, true);
+        window.removeEventListener('click', onFirstGesture, true);
+        window.removeEventListener('touchend', onFirstGesture, true);
         window.removeEventListener('keydown', onFirstGesture, true);
       };
 
-      window.addEventListener('pointerdown', onFirstGesture, true);
+      window.addEventListener('click', onFirstGesture, true);
+      window.addEventListener('touchend', onFirstGesture, true);
       window.addEventListener('keydown', onFirstGesture, true);
       cleanupListeners = cleanup;
     };
 
     musicBoxEngine
-      .tryStartWelcome(DEFAULT_WELCOME_TRACK_ID, volumeRef.current, 2.2)
+      .tryStartWelcome(DEFAULT_WELCOME_TRACK_ID, volumeRef.current, 1.6)
       .then((result) => {
         if (cancelled || welcomeHandledRef.current) return;
         if (result === 'playing') {
@@ -259,7 +266,7 @@ export function MusicBoxProvider({
   // Clean up on unmount
   useEffect(() => {
     return () => {
-      musicBoxEngine.stop(0.1);
+      musicBoxEngine.stop(0.05);
     };
   }, []);
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carnet-marius-v2';
+const CACHE_NAME = 'carnet-marius-v3';
 
 const PRECACHE_URLS = [
   './',

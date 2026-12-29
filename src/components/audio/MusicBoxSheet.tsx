@@ -220,8 +220,8 @@ export function MusicBoxSheet() {
             <Volume2 className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-sage)' }} />
             <input
               type="range"
-              min={0.05}
-              max={0.9}
+              min={0.1}
+              max={1}
               step={0.05}
               value={volume}
               onChange={(e) => setVolume(Number(e.target.value))}
@@ -301,7 +301,8 @@ export function MusicBoxSheet() {
           className="px-2 pb-1 text-center text-[11px] leading-relaxed"
           style={{ color: 'var(--ink-muted)' }}
         >
-          Gardez toujours un volume très doux et placez le téléphone à bonne distance de bébé.
+          Ajustez le volume directement avec les boutons de votre téléphone si besoin
+          (fonctionne même en mode silencieux sur iPhone). Gardez un volume doux près de bébé.
         </p>
       </div>
     </SheetModal>

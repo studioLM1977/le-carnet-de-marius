@@ -1,4 +1,9 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import {
+  encodeStereoWavBlob,
+  renderTrackToStereoPcm,
+} from '../lullabyRenderer';
 import {
   ALL_MUSIC_TRACKS,
   AMBIENCE_TRACKS,
@@ -20,6 +25,35 @@ import {
   playToothPop,
   setSoundsEnabled,
 } from '../soundEngine';
+
+function computeAudioStats(left: Float32Array, right: Float32Array) {
+  let peak = 0;
+  let sumSq = 0;
+  let stereoDiff = 0;
+  let hasInvalid = false;
+
+  for (let i = 0; i < left.length; i += 1) {
+    const l = left[i];
+    const r = right[i];
+    if (!Number.isFinite(l) || !Number.isFinite(r)) {
+      hasInvalid = true;
+      break;
+    }
+    const al = Math.abs(l);
+    const ar = Math.abs(r);
+    if (al > peak) peak = al;
+    if (ar > peak) peak = ar;
+    sumSq += (l * l + r * r) * 0.5;
+    stereoDiff += Math.abs(l - r);
+  }
+
+  return {
+    peak,
+    rms: Math.sqrt(sumSq / Math.max(1, left.length)),
+    avgStereoDiff: stereoDiff / Math.max(1, left.length),
+    hasInvalid,
+  };
+}
 
 describe('music box catalog', () => {
   it('defines La Berceuse de Marius as the flagship welcome lullaby', () => {
@@ -71,13 +105,60 @@ describe('music box catalog', () => {
     expect(getTrackById(null)).toBeUndefined();
   });
 
-  it('handles playTrack and tryStartWelcome safely without Web Audio', async () => {
-    expect(() => musicBoxEngine.playTrack(DEFAULT_WELCOME_TRACK_ID, 0.35)).not.toThrow();
-    expect(musicBoxEngine.playTrack(DEFAULT_WELCOME_TRACK_ID, 0.35)).toBe(false);
-    expect(musicBoxEngine.playTrack('unknown-track', 0.35)).toBe(false);
+  it('handles playTrack and tryStartWelcome safely without HTML audio', async () => {
+    await expect(musicBoxEngine.playTrack(DEFAULT_WELCOME_TRACK_ID, 0.72)).resolves.toBe(
+      false
+    );
+    await expect(musicBoxEngine.playTrack('unknown-track', 0.72)).resolves.toBe(false);
     await expect(
-      musicBoxEngine.tryStartWelcome(DEFAULT_WELCOME_TRACK_ID, 0.35, 2.2)
+      musicBoxEngine.tryStartWelcome(DEFAULT_WELCOME_TRACK_ID, 0.72, 1.6)
     ).resolves.toBe('unavailable');
+  });
+});
+
+describe('stereo WAV lullaby renderer DSP', () => {
+  it('renders La Berceuse de Marius with clear audible stereo PCM and valid WAV header', async () => {
+    const startMs = Date.now();
+    const pcm = renderTrackToStereoPcm(LULLABY_TRACKS[0], 16000);
+    const elapsedMs = Date.now() - startMs;
+
+    expect(pcm.left.length).toBe(pcm.right.length);
+    expect(pcm.durationSec).toBeGreaterThan(25);
+    expect(elapsedMs).toBeLessThan(1000);
+
+    const stats = computeAudioStats(pcm.left, pcm.right);
+    expect(stats.hasInvalid).toBe(false);
+    expect(stats.peak).toBeGreaterThanOrEqual(0.65);
+    expect(stats.peak).toBeLessThanOrEqual(0.85);
+    expect(stats.rms).toBeGreaterThanOrEqual(0.05);
+    expect(stats.avgStereoDiff).toBeGreaterThan(0.001);
+
+    const blob = encodeStereoWavBlob(pcm.left, pcm.right, pcm.sampleRate);
+    expect(blob.type).toBe('audio/wav');
+    expect(blob.size).toBeGreaterThan(100_000);
+
+    const header = await blob.slice(0, 44).arrayBuffer();
+    const view = new DataView(header);
+    const readStr = (offset: number, len: number) =>
+      String.fromCharCode(...new Uint8Array(header, offset, len));
+
+    expect(readStr(0, 4)).toBe('RIFF');
+    expect(readStr(8, 4)).toBe('WAVE');
+    expect(view.getUint16(22, true)).toBe(2); // Stereo
+    expect(view.getUint32(24, true)).toBe(16000);
+    expect(view.getUint16(34, true)).toBe(16); // 16-bit PCM
+  });
+
+  it('renders sleep ambience (ocean) with clean audible stereo output', () => {
+    const ocean = AMBIENCE_TRACKS.find((t) => t.id === 'ocean');
+    expect(ocean).toBeDefined();
+    const pcm = renderTrackToStereoPcm(ocean!, 16000);
+    const stats = computeAudioStats(pcm.left, pcm.right);
+
+    expect(stats.hasInvalid).toBe(false);
+    expect(stats.peak).toBeGreaterThanOrEqual(0.4);
+    expect(stats.rms).toBeGreaterThanOrEqual(0.04);
+    expect(stats.avgStereoDiff).toBeGreaterThan(0.001);
   });
 });
 

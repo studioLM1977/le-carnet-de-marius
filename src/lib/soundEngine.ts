@@ -9,6 +9,15 @@ function getAudioContext(): AudioContext | null {
       .webkitAudioContext;
   if (!Ctx) return null;
 
+  try {
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) {
+      nav.audioSession.type = 'playback';
+    }
+  } catch {
+    // Ignore on browsers without navigator.audioSession
+  }
+
   if (!audioCtx) {
     try {
       audioCtx = new Ctx();
@@ -42,6 +51,7 @@ function playTone(
   const now = ctx.currentTime + startOffsetSec;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
+  const boostedVol = Math.min(0.28, volume * 1.5);
   osc.type = type;
   osc.frequency.setValueAtTime(freq, now);
   if (endFreq && endFreq > 0) {
@@ -49,7 +59,7 @@ function playTone(
   }
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + Math.min(0.018, durationSec * 0.25));
+  gain.gain.linearRampToValueAtTime(boostedVol, now + Math.min(0.018, durationSec * 0.25));
   gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
   osc.connect(gain);
