@@ -9,6 +9,7 @@ import m1Url from '../assets/demo/marius-m1.webp?url';
 import walkUrl from '../assets/demo/promenade-marseille.webp?url';
 import type {
   BabyProfile,
+  FirstWordEntry,
   GrowthMeasurement,
   GuestbookEntry,
   MemoryEntry,
@@ -348,6 +349,17 @@ export async function seedDemoData(): Promise<void> {
     updatedAt: now,
   };
 
+  const demoFirstWords: FirstWordEntry[] = [
+    {
+      id: 'demo_fw_1',
+      date: '2026-12-26',
+      spoken: 'Areuh',
+      meaning: 'Sa toute première petite conversation du matin',
+      note: 'En regardant le mobile tourner au-dessus de son lit',
+      createdAt: '2026-12-26T08:30:00',
+    },
+  ];
+
   const existingSettings = await db.settings.get('main');
 
   await db.transaction(
@@ -361,6 +373,8 @@ export async function seedDemoData(): Promise<void> {
       db.guestbook,
       db.teeth,
       db.audioClips,
+      db.firstWords,
+      db.tastes,
       db.practical,
       db.photos,
       db.settings,
@@ -374,6 +388,8 @@ export async function seedDemoData(): Promise<void> {
         db.guestbook.clear(),
         db.teeth.clear(),
         db.audioClips.clear(),
+        db.firstWords.clear(),
+        db.tastes.clear(),
         db.photos.clear(),
       ]);
 
@@ -384,6 +400,7 @@ export async function seedDemoData(): Promise<void> {
       await db.relatives.bulkPut(relatives);
       await db.guestbook.bulkPut(guestbook);
       await db.audioClips.bulkPut(demoAudioClips);
+      await db.firstWords.bulkPut(demoFirstWords);
       await db.practical.put(practical);
       if (photos.length > 0) {
         await db.photos.bulkPut(photos);
@@ -430,6 +447,8 @@ export async function clearDemoData(): Promise<void> {
       db.guestbook,
       db.teeth,
       db.audioClips,
+      db.firstWords,
+      db.tastes,
       db.practical,
       db.photos,
       db.settings,
@@ -443,6 +462,8 @@ export async function clearDemoData(): Promise<void> {
         db.guestbook.clear(),
         db.teeth.clear(),
         db.audioClips.clear(),
+        db.firstWords.clear(),
+        db.tastes.clear(),
         db.photos.clear(),
       ]);
       await db.profile.put(cleanProfile);

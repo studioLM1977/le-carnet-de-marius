@@ -8,14 +8,21 @@ import {
   LayoutGrid,
   Lock,
   Plus,
+  Smartphone,
   Sparkles,
   Users,
 } from 'lucide-react';
 import { db, deletePhotoIfUnused } from '../db/database';
 import { calculateBabyAge, formatFrenchDate, formatFrenchShortDate } from '../lib/dates';
-import type { BabyProfile, GuestbookEntry, RelativeCard } from '../types/models';
+import type {
+  AppSettings,
+  BabyProfile,
+  GuestbookEntry,
+  RelativeCard,
+} from '../types/models';
 import { FamilyTreeView } from '../components/family/FamilyTreeView';
 import { GuestbookEditorSheet } from '../components/family/GuestbookEditorSheet';
+import { GuestKioskModal } from '../components/family/GuestKioskModal';
 import { RelativeEditorSheet } from '../components/family/RelativeEditorSheet';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { PhotoImage } from '../components/ui/PhotoImage';
@@ -25,12 +32,19 @@ interface FamilyPageProps {
   profile: BabyProfile;
   relatives: RelativeCard[];
   guestbook: GuestbookEntry[];
+  settings: AppSettings;
 }
 
-export function FamilyPage({ profile, relatives, guestbook }: FamilyPageProps) {
+export function FamilyPage({
+  profile,
+  relatives,
+  guestbook,
+  settings,
+}: FamilyPageProps) {
   const { showToast } = useToast();
   const [subTab, setSubTab] = useState<'relatives' | 'guestbook'>('relatives');
   const [familyView, setFamilyView] = useState<'grid' | 'tree'>('grid');
+  const [kioskOpen, setKioskOpen] = useState(false);
 
   const [relativeSheetOpen, setRelativeSheetOpen] = useState(false);
   const [editingRelative, setEditingRelative] = useState<RelativeCard | null>(null);
@@ -333,6 +347,15 @@ export function FamilyPage({ profile, relatives, guestbook }: FamilyPageProps) {
             )}
           </div>
 
+          <button
+            type="button"
+            onClick={() => setKioskOpen(true)}
+            className="btn-secondary w-full text-xs"
+          >
+            <Smartphone className="h-4 w-4" style={{ color: 'var(--accent-sage)' }} />
+            Mode invité (prêter le téléphone)
+          </button>
+
           {sortedGuestbook.length === 0 ? (
             <div className="paper-card px-5 py-10 text-center">
               <div
@@ -532,6 +555,13 @@ export function FamilyPage({ profile, relatives, guestbook }: FamilyPageProps) {
         danger
         onConfirm={handleDeleteGuest}
         onCancel={() => setGuestToDelete(null)}
+      />
+
+      <GuestKioskModal
+        open={kioskOpen}
+        onClose={() => setKioskOpen(false)}
+        firstName={profile.firstName}
+        settings={settings}
       />
     </div>
   );

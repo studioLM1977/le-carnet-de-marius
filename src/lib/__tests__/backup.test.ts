@@ -29,6 +29,16 @@ describe('backup export / import', () => {
       note: 'Première petite perle',
     });
 
+    await db.tastes.put({
+      id: 'taste_1',
+      date: '2027-04-12',
+      food: 'Carotte',
+      category: 'Légume',
+      reaction: 'loved',
+      texture: 'Purée lisse',
+      createdAt: '2027-04-12T12:00:00',
+    });
+
     const exported = await exportBackupJson();
     const summary = parseBackupJson(exported);
     expect(summary.childName).toBe('Marius');
@@ -38,12 +48,16 @@ describe('backup export / import', () => {
     expect(summary.photosCount).toBe(1);
     expect(summary.audioClipsCount).toBe(1);
     expect(summary.teethCount).toBe(1);
+    expect(summary.firstWordsCount).toBe(1);
+    expect(summary.tastesCount).toBe(1);
 
     await clearDemoData();
     expect(await db.memories.count()).toBe(0);
     expect(await db.photos.count()).toBe(0);
     expect(await db.audioClips.count()).toBe(0);
     expect(await db.teeth.count()).toBe(0);
+    expect(await db.firstWords.count()).toBe(0);
+    expect(await db.tastes.count()).toBe(0);
 
     await importBackupJson(exported);
     expect(await db.memories.count()).toBe(6);
@@ -51,6 +65,8 @@ describe('backup export / import', () => {
     expect(await db.relatives.count()).toBe(5);
     expect(await db.teeth.count()).toBe(1);
     expect(await db.audioClips.count()).toBe(1);
+    expect(await db.firstWords.count()).toBe(1);
+    expect(await db.tastes.count()).toBe(1);
     const restoredPhoto = await db.photos.get('test_photo_1');
     expect(restoredPhoto).toBeDefined();
     expect(restoredPhoto?.blob.size).toBe(sampleBytes.length);

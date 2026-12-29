@@ -11,12 +11,14 @@ import {
 import { computeTeethOrder } from '../../lib/teethData';
 import type {
   BabyProfile,
+  FirstWordEntry,
   GrowthMeasurement,
   GuestbookEntry,
   MemoryEntry,
   MonthlyCard,
   RelativeCard,
   StoredAudioClip,
+  TasteDiscoveryEntry,
   ToothRecord,
 } from '../../types/models';
 
@@ -29,6 +31,8 @@ interface PrintableBookProps {
   guestbook: GuestbookEntry[];
   teeth: ToothRecord[];
   audioClips: StoredAudioClip[];
+  firstWords: FirstWordEntry[];
+  tastes: TasteDiscoveryEntry[];
 }
 
 export function PrintableBook({
@@ -40,9 +44,13 @@ export function PrintableBook({
   guestbook,
   teeth,
   audioClips,
+  firstWords,
+  tastes,
 }: PrintableBookProps) {
   const orderedTeeth = computeTeethOrder(teeth);
   const sortedAudio = [...audioClips].sort((a, b) => a.date.localeCompare(b.date));
+  const sortedWords = [...firstWords].sort((a, b) => a.date.localeCompare(b.date));
+  const sortedTastes = [...tastes].sort((a, b) => a.date.localeCompare(b.date));
   const photoUrls = useAllPhotoUrls(true);
   const age = calculateBabyAge(profile.birthDate);
   const birthTime = formatTimeFromIso(profile.birthDate);
@@ -335,6 +343,43 @@ export function PrintableBook({
                 {clip.speaker ? ` · ${clip.speaker}` : ''}
               </p>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* First Words */}
+      {sortedWords.length > 0 && (
+        <section className="print-section">
+          <h2 className="font-serif-editorial" style={{ fontSize: '18pt', marginBottom: '10px', color: '#2E3436' }}>
+            Premiers mots ({sortedWords.length})
+          </h2>
+          <div className="print-card" style={{ fontSize: '10pt', lineHeight: 1.6 }}>
+            {sortedWords.map((w) => (
+              <p key={w.id}>
+                <strong>« {w.spoken} »</strong>
+                {w.meaning ? ` — ${w.meaning}` : ''} ({formatFrenchShortDate(w.date)})
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Taste Discoveries */}
+      {sortedTastes.length > 0 && (
+        <section className="print-section">
+          <h2 className="font-serif-editorial" style={{ fontSize: '18pt', marginBottom: '10px', color: '#2E3436' }}>
+            Découverte des goûts ({sortedTastes.length})
+          </h2>
+          <div className="print-card" style={{ fontSize: '10pt', lineHeight: 1.6 }}>
+            {sortedTastes.map((t) => {
+              const label =
+                t.reaction === 'loved' ? 'Adoré' : t.reaction === 'grimace' ? 'Grimace' : 'Curieux';
+              return (
+                <p key={t.id}>
+                  <strong>{t.food}</strong> ({t.category}, {label}) — {formatFrenchShortDate(t.date)}
+                </p>
+              );
+            })}
           </div>
         </section>
       )}

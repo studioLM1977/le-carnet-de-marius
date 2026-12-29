@@ -30,6 +30,48 @@ export const AUDIO_CATEGORIES: AudioCategory[] = [
   'Autre',
 ];
 
+export type TasteCategory =
+  | 'Légume'
+  | 'Fruit'
+  | 'Céréale'
+  | 'Protéine'
+  | 'Laitage'
+  | 'Autre';
+
+export const TASTE_CATEGORIES: TasteCategory[] = [
+  'Légume',
+  'Fruit',
+  'Céréale',
+  'Protéine',
+  'Laitage',
+  'Autre',
+];
+
+export type TasteReaction = 'loved' | 'neutral' | 'grimace';
+
+export interface FirstWordEntry {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  spoken: string;
+  meaning: string;
+  note?: string;
+  audioClipId?: string;
+  createdAt: string;
+}
+
+export interface TasteDiscoveryEntry {
+  id: string;
+  /** YYYY-MM-DD */
+  date: string;
+  food: string;
+  category: TasteCategory;
+  reaction: TasteReaction;
+  texture?: string;
+  note?: string;
+  createdAt: string;
+}
+
 export type RelativeBranch =
   | 'parents'
   | 'grandparents'
@@ -214,6 +256,8 @@ export interface BackupPayloadV1 {
   guestbook: GuestbookEntry[];
   teeth?: ToothRecord[];
   audioClips?: SerializedAudioClip[];
+  firstWords?: FirstWordEntry[];
+  tastes?: TasteDiscoveryEntry[];
   practical?: Omit<PracticalData, 'id'> & { id?: 'main' };
   settings?: Partial<Omit<AppSettings, 'id'>>;
   photos?: SerializedPhoto[];

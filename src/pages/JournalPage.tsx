@@ -6,6 +6,7 @@ import {
   Edit3,
   Mic,
   Plus,
+  Search,
   Sparkles,
 } from 'lucide-react';
 import { db, deletePhotoIfUnused } from '../db/database';
@@ -37,6 +38,7 @@ interface JournalPageProps {
   memories: MemoryEntry[];
   audioClips: StoredAudioClip[];
   onOpenPhoto: (url: string, caption?: string) => void;
+  onOpenSearch?: () => void;
 }
 
 export function JournalPage({
@@ -44,6 +46,7 @@ export function JournalPage({
   memories,
   audioClips,
   onOpenPhoto,
+  onOpenSearch,
 }: JournalPageProps) {
   const { showToast } = useToast();
   const [subTab, setSubTab] = useState<'timeline' | 'milestones' | 'voice'>('timeline');
@@ -162,21 +165,38 @@ export function JournalPage({
             Souvenirs, premières fois &amp; boîte à voix
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (subTab === 'voice') {
-              setEditingVoice(null);
-              setVoiceSheetOpen(true);
-            } else {
-              openNewMemory();
-            }
-          }}
-          className="btn-primary shrink-0 px-3.5 py-2 text-xs"
-        >
-          {subTab === 'voice' ? <Mic className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-          {subTab === 'voice' ? 'Audio' : 'Ajouter'}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {onOpenSearch && (
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="Rechercher"
+              className="flex h-9 w-9 items-center justify-center rounded-full border"
+              style={{
+                backgroundColor: 'var(--bg-card)',
+                borderColor: 'var(--border-soft)',
+                color: 'var(--ink-secondary)',
+              }}
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              if (subTab === 'voice') {
+                setEditingVoice(null);
+                setVoiceSheetOpen(true);
+              } else {
+                openNewMemory();
+              }
+            }}
+            className="btn-primary shrink-0 px-3.5 py-2 text-xs"
+          >
+            {subTab === 'voice' ? <Mic className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+            {subTab === 'voice' ? 'Audio' : 'Ajouter'}
+          </button>
+        </div>
       </div>
 
       {/* 3-Tab Segmented Control */}

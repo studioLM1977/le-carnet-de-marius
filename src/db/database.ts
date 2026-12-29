@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type {
   AppSettings,
   BabyProfile,
+  FirstWordEntry,
   GrowthMeasurement,
   GuestbookEntry,
   MemoryEntry,
@@ -10,6 +11,7 @@ import type {
   RelativeCard,
   StoredAudioClip,
   StoredPhoto,
+  TasteDiscoveryEntry,
   ToothRecord,
 } from '../types/models';
 import { compressImageFile } from '../lib/imageCompression';
@@ -25,6 +27,8 @@ export class CarnetDeMariusDB extends Dexie {
   photos!: Table<StoredPhoto, string>;
   audioClips!: Table<StoredAudioClip, string>;
   teeth!: Table<ToothRecord, string>;
+  firstWords!: Table<FirstWordEntry, string>;
+  tastes!: Table<TasteDiscoveryEntry, string>;
   settings!: Table<AppSettings, 'main'>;
 
   constructor() {
@@ -51,6 +55,21 @@ export class CarnetDeMariusDB extends Dexie {
       photos: 'id',
       audioClips: 'id, date, createdAt',
       teeth: 'toothId, eruptedDate',
+      settings: 'id',
+    });
+    this.version(3).stores({
+      profile: 'id',
+      measurements: 'id, date',
+      memories: 'id, date, category, isMilestone, milestoneKey',
+      monthlyCards: 'monthIndex',
+      relatives: 'id, order',
+      guestbook: 'id, createdAt, sealed',
+      practical: 'id',
+      photos: 'id',
+      audioClips: 'id, date, createdAt',
+      teeth: 'toothId, eruptedDate',
+      firstWords: 'id, date, createdAt',
+      tastes: 'id, date, category, reaction',
       settings: 'id',
     });
   }
@@ -152,6 +171,8 @@ export interface StorageStats {
   audioCount: number;
   audioBytes: number;
   teethCount: number;
+  firstWordsCount: number;
+  tastesCount: number;
   memoriesCount: number;
   measurementsCount: number;
   relativesCount: number;
@@ -163,6 +184,8 @@ export async function getStorageStats(): Promise<StorageStats> {
     photos,
     audioClips,
     teethCount,
+    firstWordsCount,
+    tastesCount,
     memoriesCount,
     measurementsCount,
     relativesCount,
@@ -171,6 +194,8 @@ export async function getStorageStats(): Promise<StorageStats> {
     db.photos.toArray(),
     db.audioClips.toArray(),
     db.teeth.count(),
+    db.firstWords.count(),
+    db.tastes.count(),
     db.memories.count(),
     db.measurements.count(),
     db.relatives.count(),
@@ -184,6 +209,8 @@ export async function getStorageStats(): Promise<StorageStats> {
     audioCount: audioClips.length,
     audioBytes,
     teethCount,
+    firstWordsCount,
+    tastesCount,
     memoriesCount,
     measurementsCount,
     relativesCount,

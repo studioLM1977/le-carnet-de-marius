@@ -454,6 +454,8 @@ export function SettingsPanel({
             <span>{stats.photoCount} photos ({formatBytes(stats.photoBytes)})</span>
             <span>{stats.audioCount} audios ({formatBytes(stats.audioBytes)})</span>
             <span>{stats.teethCount} dents</span>
+            <span>{stats.firstWordsCount} mots</span>
+            <span>{stats.tastesCount} goûts</span>
           </div>
         )}
       </section>
@@ -513,7 +515,7 @@ export function SettingsPanel({
         title="Restaurer cette sauvegarde ?"
         message={
           pendingImport
-            ? `Cette archive pour « ${pendingImport.summary.childName} » contient ${pendingImport.summary.memoriesCount} souvenirs, ${pendingImport.summary.measurementsCount} mesures, ${pendingImport.summary.guestbookCount} messages, ${pendingImport.summary.photosCount} photos, ${pendingImport.summary.audioClipsCount} notes vocales et ${pendingImport.summary.teethCount} dents. Les données actuelles de cet appareil seront remplacées.`
+            ? `Cette archive pour « ${pendingImport.summary.childName} » contient ${pendingImport.summary.memoriesCount} souvenirs, ${pendingImport.summary.measurementsCount} mesures, ${pendingImport.summary.guestbookCount} messages, ${pendingImport.summary.photosCount} photos, ${pendingImport.summary.audioClipsCount} notes vocales, ${pendingImport.summary.teethCount} dents, ${pendingImport.summary.firstWordsCount} mots et ${pendingImport.summary.tastesCount} goûts. Les données actuelles de cet appareil seront remplacées.`
             : ''
         }
         confirmLabel="Remplacer et restaurer"

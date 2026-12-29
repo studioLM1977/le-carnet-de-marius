@@ -10,6 +10,7 @@ import type {
   AudioCategory,
   BackupPayloadV1,
   BabyProfile,
+  FirstWordEntry,
   GrowthMeasurement,
   GuestbookEntry,
   MemoryEntry,
@@ -20,6 +21,9 @@ import type {
   SerializedPhoto,
   StoredAudioClip,
   StoredPhoto,
+  TasteCategory,
+  TasteDiscoveryEntry,
+  TasteReaction,
   ToothRecord,
 } from '../types/models';
 
@@ -33,6 +37,8 @@ export interface ParsedBackupSummary {
   guestbookCount: number;
   teethCount: number;
   audioClipsCount: number;
+  firstWordsCount: number;
+  tastesCount: number;
   photosCount: number;
   exportedAt: string | null;
 }
@@ -47,6 +53,8 @@ export async function buildBackupPayload(): Promise<BackupPayloadV1> {
     guestbook,
     teeth,
     audioClips,
+    firstWords,
+    tastes,
     practical,
     settings,
     photos,
@@ -59,6 +67,8 @@ export async function buildBackupPayload(): Promise<BackupPayloadV1> {
     db.guestbook.toArray(),
     db.teeth.toArray(),
     db.audioClips.toArray(),
+    db.firstWords.toArray(),
+    db.tastes.toArray(),
     db.practical.get('main'),
     db.settings.get('main'),
     db.photos.toArray(),
@@ -115,6 +125,8 @@ export async function buildBackupPayload(): Promise<BackupPayloadV1> {
     guestbook,
     teeth,
     audioClips: serializedAudio,
+    firstWords,
+    tastes,
     practical: {
       clothingSize: safePractical.clothingSize,
       diaperSize: safePractical.diaperSize,
@@ -204,6 +216,12 @@ export function parseBackupJson(rawText: string): ParsedBackupSummary {
   const audioClips = Array.isArray(obj.audioClips)
     ? (obj.audioClips as SerializedAudioClip[])
     : [];
+  const firstWords = Array.isArray(obj.firstWords)
+    ? (obj.firstWords as FirstWordEntry[])
+    : [];
+  const tastes = Array.isArray(obj.tastes)
+    ? (obj.tastes as TasteDiscoveryEntry[])
+    : [];
   const photos = Array.isArray(obj.photos)
     ? (obj.photos as SerializedPhoto[])
     : [];
@@ -221,6 +239,8 @@ export function parseBackupJson(rawText: string): ParsedBackupSummary {
     guestbookCount: guestbook.length,
     teethCount: teeth.length,
     audioClipsCount: audioClips.length,
+    firstWordsCount: firstWords.length,
+    tastesCount: tastes.length,
     photosCount: photos.length,
     exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : null,
   };
@@ -369,6 +389,31 @@ export async function importBackupJson(rawText: string): Promise<ParsedBackupSum
     }
   }
 
+  const normalizedFirstWords: FirstWordEntry[] = (payload.firstWords || []).map(
+    (w) => ({
+      id: w.id || createId('fw'),
+      date: w.date || now.slice(0, 10),
+      spoken: w.spoken || '',
+      meaning: w.meaning || '',
+      note: w.note || '',
+      audioClipId: w.audioClipId,
+      createdAt: w.createdAt || now,
+    })
+  );
+
+  const normalizedTastes: TasteDiscoveryEntry[] = (payload.tastes || []).map(
+    (t) => ({
+      id: t.id || createId('taste'),
+      date: t.date || now.slice(0, 10),
+      food: t.food || '',
+      category: (t.category as TasteCategory) || 'Légume',
+      reaction: (t.reaction as TasteReaction) || 'neutral',
+      texture: t.texture || '',
+      note: t.note || '',
+      createdAt: t.createdAt || now,
+    })
+  );
+
   const existingSettings = await db.settings.get('main');
 
   await db.transaction(
@@ -382,6 +427,8 @@ export async function importBackupJson(rawText: string): Promise<ParsedBackupSum
       db.guestbook,
       db.teeth,
       db.audioClips,
+      db.firstWords,
+      db.tastes,
       db.practical,
       db.photos,
       db.settings,
@@ -395,6 +442,8 @@ export async function importBackupJson(rawText: string): Promise<ParsedBackupSum
         db.guestbook.clear(),
         db.teeth.clear(),
         db.audioClips.clear(),
+        db.firstWords.clear(),
+        db.tastes.clear(),
         db.photos.clear(),
       ]);
 
@@ -419,6 +468,12 @@ export async function importBackupJson(rawText: string): Promise<ParsedBackupSum
       }
       if (restoredAudio.length) {
         await db.audioClips.bulkPut(restoredAudio);
+      }
+      if (normalizedFirstWords.length) {
+        await db.firstWords.bulkPut(normalizedFirstWords);
+      }
+      if (normalizedTastes.length) {
+        await db.tastes.bulkPut(normalizedTastes);
       }
       await db.practical.put(normalizedPractical);
       if (restoredPhotos.length) {

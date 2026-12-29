@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import {
   Baby,
+  BookOpen,
   CalendarHeart,
   CloudSun,
   Croissant,
   Edit3,
   Heart,
+  Images,
   MapPin,
   Music,
   Newspaper,
   Ruler,
+  Search,
   Share2,
   Shirt,
   Sparkles,
@@ -49,6 +52,9 @@ interface HomePageProps {
   settings: AppSettings;
   onNavigate: (tab: AppTab) => void;
   onOpenPhoto: (url: string, caption?: string) => void;
+  onOpenSearch: () => void;
+  onOpenAlbum: () => void;
+  onOpenStorybook: () => void;
 }
 
 export function HomePage({
@@ -60,6 +66,9 @@ export function HomePage({
   settings,
   onNavigate,
   onOpenPhoto,
+  onOpenSearch,
+  onOpenAlbum,
+  onOpenStorybook,
 }: HomePageProps) {
   const { showToast } = useToast();
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -275,6 +284,37 @@ export function HomePage({
             Partager une carte « Moisiversaire »
           </button>
         </div>
+      </section>
+
+      {/* Quick Discovery Shortcuts */}
+      <section className="grid grid-cols-3 gap-2" aria-label="Raccourcis">
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          className="paper-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold transition-transform active:scale-95"
+          style={{ color: 'var(--ink-primary)' }}
+        >
+          <Search className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-sage)' }} />
+          <span className="truncate">Rechercher</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenAlbum}
+          className="paper-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold transition-transform active:scale-95"
+          style={{ color: 'var(--ink-primary)' }}
+        >
+          <Images className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-slate)' }} />
+          <span className="truncate">Album</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenStorybook}
+          className="paper-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold transition-transform active:scale-95"
+          style={{ color: 'var(--ink-primary)' }}
+        >
+          <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-peach-ink)' }} />
+          <span className="truncate">Petit livre</span>
+        </button>
       </section>
 
       {/* 4 Quick Info Cards */}

@@ -8,9 +8,12 @@ import {
 } from './db/database';
 import { seedDemoData } from './lib/demoData';
 import type { AppTab } from './types/models';
+import { PhotoAlbumModal } from './components/gallery/PhotoAlbumModal';
 import { BottomNav } from './components/layout/BottomNav';
 import { PrintableBook } from './components/print/PrintableBook';
+import { GlobalSearchModal } from './components/search/GlobalSearchModal';
 import { PinLockScreen } from './components/security/PinLockScreen';
+import { StorybookModal } from './components/storybook/StorybookModal';
 import { Lightbox } from './components/ui/Lightbox';
 import { ToastProvider } from './components/ui/Toast';
 import { EvolutionPage } from './pages/EvolutionPage';
@@ -23,6 +26,9 @@ function CarnetAppContent() {
   const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [locked, setLocked] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const [storybookOpen, setStorybookOpen] = useState(false);
   const [lightbox, setLightbox] = useState<{ src: string; caption?: string } | null>(
     null
   );
@@ -67,6 +73,8 @@ function CarnetAppContent() {
   const guestbook = useLiveQuery(() => db.guestbook.toArray(), []) || [];
   const audioClips = useLiveQuery(() => db.audioClips.toArray(), []) || [];
   const teeth = useLiveQuery(() => db.teeth.toArray(), []) || [];
+  const firstWords = useLiveQuery(() => db.firstWords.toArray(), []) || [];
+  const tastes = useLiveQuery(() => db.tastes.toArray(), []) || [];
 
   // Sync dark mode attribute & theme-color meta tag
   useEffect(() => {
@@ -134,6 +142,9 @@ function CarnetAppContent() {
                 settings={settings}
                 onNavigate={setActiveTab}
                 onOpenPhoto={(src, caption) => setLightbox({ src, caption })}
+                onOpenSearch={() => setSearchOpen(true)}
+                onOpenAlbum={() => setAlbumOpen(true)}
+                onOpenStorybook={() => setStorybookOpen(true)}
               />
             )}
 
@@ -143,6 +154,7 @@ function CarnetAppContent() {
                 memories={memories}
                 audioClips={audioClips}
                 onOpenPhoto={(src, caption) => setLightbox({ src, caption })}
+                onOpenSearch={() => setSearchOpen(true)}
               />
             )}
 
@@ -152,6 +164,9 @@ function CarnetAppContent() {
                 monthlyCards={monthlyCards}
                 measurements={measurements}
                 teeth={teeth}
+                firstWords={firstWords}
+                tastes={tastes}
+                audioClips={audioClips}
                 settings={settings}
               />
             )}
@@ -161,6 +176,7 @@ function CarnetAppContent() {
                 profile={profile}
                 relatives={relatives}
                 guestbook={guestbook}
+                settings={settings}
               />
             )}
 
@@ -178,6 +194,44 @@ function CarnetAppContent() {
             activeTab={activeTab}
             onSelect={setActiveTab}
             practicalModeEnabled={settings.practicalModeEnabled}
+          />
+
+          <GlobalSearchModal
+            open={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            data={{
+              memories,
+              audioClips,
+              firstWords,
+              tastes,
+              relatives,
+              guestbook,
+              measurements,
+              appointments: practical.appointments,
+            }}
+            onNavigate={setActiveTab}
+          />
+
+          <PhotoAlbumModal
+            open={albumOpen}
+            onClose={() => setAlbumOpen(false)}
+            profile={profile}
+            memories={memories}
+            monthlyCards={monthlyCards}
+            relatives={relatives}
+          />
+
+          <StorybookModal
+            open={storybookOpen}
+            onClose={() => setStorybookOpen(false)}
+            profile={profile}
+            monthlyCards={monthlyCards}
+            memories={memories}
+            guestbook={guestbook}
+            teeth={teeth}
+            firstWords={firstWords}
+            tastes={tastes}
+            audioClips={audioClips}
           />
 
           <Lightbox
@@ -198,6 +252,8 @@ function CarnetAppContent() {
         guestbook={guestbook}
         teeth={teeth}
         audioClips={audioClips}
+        firstWords={firstWords}
+        tastes={tastes}
       />
     </>
   );

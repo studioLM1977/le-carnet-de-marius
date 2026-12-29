@@ -1,12 +1,23 @@
 import { useMemo, useState } from 'react';
-import { Camera, Edit3, Images, LineChart, Plus, Smile } from 'lucide-react';
+import {
+  Camera,
+  Edit3,
+  Images,
+  LineChart,
+  MessageCircleHeart,
+  Plus,
+  Smile,
+} from 'lucide-react';
 import { createDefaultSettings, db } from '../db/database';
 import { formatFrenchShortDate, formatHeightCm, formatWeightKg } from '../lib/dates';
 import type {
   AppSettings,
   BabyProfile,
+  FirstWordEntry,
   GrowthMeasurement,
   MonthlyCard,
+  StoredAudioClip,
+  TasteDiscoveryEntry,
   ToothRecord,
 } from '../types/models';
 import { BeforeAfterCompare } from '../components/evolution/BeforeAfterCompare';
@@ -14,6 +25,7 @@ import { GrowthCharts } from '../components/evolution/GrowthCharts';
 import { MeasurementSheet } from '../components/evolution/MeasurementSheet';
 import { MonthlyCardSheet } from '../components/evolution/MonthlyCardSheet';
 import { TeethChartPanel } from '../components/evolution/TeethChartPanel';
+import { WordsAndTastesPanel } from '../components/evolution/WordsAndTastesPanel';
 import { MonthiversaryCardSheet } from '../components/share/MonthiversaryCardSheet';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { PhotoImage } from '../components/ui/PhotoImage';
@@ -24,6 +36,9 @@ interface EvolutionPageProps {
   monthlyCards: MonthlyCard[];
   measurements: GrowthMeasurement[];
   teeth: ToothRecord[];
+  firstWords: FirstWordEntry[];
+  tastes: TasteDiscoveryEntry[];
+  audioClips: StoredAudioClip[];
   settings: AppSettings;
 }
 
@@ -32,10 +47,13 @@ export function EvolutionPage({
   monthlyCards,
   measurements,
   teeth,
+  firstWords,
+  tastes,
+  audioClips,
   settings,
 }: EvolutionPageProps) {
   const { showToast } = useToast();
-  const [subTab, setSubTab] = useState<'gallery' | 'growth' | 'teeth'>('gallery');
+  const [subTab, setSubTab] = useState<'gallery' | 'growth' | 'teeth' | 'words'>('gallery');
   const [editingMonth, setEditingMonth] = useState<number | null>(null);
 
   const [shareData, setShareData] = useState<{
@@ -90,6 +108,13 @@ export function EvolutionPage({
     showToast('Mesure supprimée');
   };
 
+  const tabItems = [
+    { id: 'gallery' as const, label: 'Mois', icon: Images },
+    { id: 'growth' as const, label: 'Courbes', icon: LineChart },
+    { id: 'teeth' as const, label: 'Dents', icon: Smile },
+    { id: 'words' as const, label: 'Mots & Goûts', icon: MessageCircleHeart },
+  ];
+
   return (
     <div className="animate-page-reveal space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -101,7 +126,7 @@ export function EvolutionPage({
             Évolution
           </h1>
           <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Galerie mensuelle, courbes &amp; dents de lait
+            Mois, courbes, dents, mots &amp; saveurs
           </p>
         </div>
 
@@ -120,50 +145,31 @@ export function EvolutionPage({
         )}
       </div>
 
-      {/* 3-Tab Segmented Control */}
+      {/* 4-Tab Compact Segmented Control (icon above label for crisp 390px fit) */}
       <div
-        className="grid grid-cols-3 gap-1 rounded-2xl p-1"
+        className="grid grid-cols-4 gap-1 rounded-2xl p-1"
         style={{ backgroundColor: 'var(--bg-subtle)' }}
       >
-        <button
-          type="button"
-          onClick={() => setSubTab('gallery')}
-          className="flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-all"
-          style={{
-            backgroundColor: subTab === 'gallery' ? 'var(--bg-card)' : 'transparent',
-            color: subTab === 'gallery' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-            boxShadow: subTab === 'gallery' ? 'var(--shadow-card)' : 'none',
-          }}
-        >
-          <Images className="h-3.5 w-3.5" />
-          Mois
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubTab('growth')}
-          className="flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-all"
-          style={{
-            backgroundColor: subTab === 'growth' ? 'var(--bg-card)' : 'transparent',
-            color: subTab === 'growth' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-            boxShadow: subTab === 'growth' ? 'var(--shadow-card)' : 'none',
-          }}
-        >
-          <LineChart className="h-3.5 w-3.5" />
-          Courbes ({measurements.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setSubTab('teeth')}
-          className="flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-all"
-          style={{
-            backgroundColor: subTab === 'teeth' ? 'var(--bg-card)' : 'transparent',
-            color: subTab === 'teeth' ? 'var(--ink-primary)' : 'var(--ink-muted)',
-            boxShadow: subTab === 'teeth' ? 'var(--shadow-card)' : 'none',
-          }}
-        >
-          <Smile className="h-3.5 w-3.5" />
-          Dents ({teeth.length})
-        </button>
+        {tabItems.map((tab) => {
+          const Icon = tab.icon;
+          const active = subTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className="flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-[10px] leading-tight font-semibold transition-all"
+              style={{
+                backgroundColor: active ? 'var(--bg-card)' : 'transparent',
+                color: active ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                boxShadow: active ? 'var(--shadow-card)' : 'none',
+              }}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span className="whitespace-nowrap">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {subTab === 'gallery' ? (
@@ -325,8 +331,15 @@ export function EvolutionPage({
             )}
           </section>
         </div>
-      ) : (
+      ) : subTab === 'teeth' ? (
         <TeethChartPanel teeth={teeth} firstName={profile.firstName} />
+      ) : (
+        <WordsAndTastesPanel
+          firstName={profile.firstName}
+          firstWords={firstWords}
+          tastes={tastes}
+          audioClips={audioClips}
+        />
       )}
 
       <MonthlyCardSheet
