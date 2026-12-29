@@ -70,7 +70,8 @@ export function GlobalSearchModal({
           <input
             type="search"
             autoFocus
-            className="paper-input pl-10"
+            className="paper-input"
+            style={{ paddingLeft: '2.5rem' }}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ex. sourire, Hélène, Areuh, promenade…"

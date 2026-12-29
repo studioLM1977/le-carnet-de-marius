@@ -225,7 +225,7 @@ export function GuestKioskModal({
 
   return createPortal(
     <div
-      className="no-print stationery-bg fixed inset-0 z-[75] flex flex-col overflow-y-auto"
+      className="no-print stationery-bg fixed inset-0 z-[45] flex flex-col overflow-y-auto"
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}
       role="dialog"
       aria-modal="true"
@@ -352,7 +352,7 @@ export function GuestKioskModal({
                       className="paper-input"
                       value={author}
                       onChange={(e) => setAuthor(e.target.value)}
-                      placeholder="Ex. Mamie Hélène"
+                      placeholder="Ex. Hélène"
                     />
                   </div>
                   <div>
@@ -459,7 +459,7 @@ export function GuestKioskModal({
                       className="paper-input"
                       value={relation}
                       onChange={(e) => setRelation(e.target.value)}
-                      placeholder="Parrain, oncle…"
+                      placeholder="Oncle, ami…"
                     />
                     <datalist id="kiosk-voice-relations">
                       {RELATION_SUGGESTIONS.map((r) => (

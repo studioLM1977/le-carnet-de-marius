@@ -323,7 +323,7 @@ export function WordsAndTastesPanel({
               </div>
               <p className="mt-2.5 text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
                 {tastes.length === 0
-                  ? 'Prêt pour ses premières purées (vers 4–6 mois) !'
+                  ? 'Prêt pour ses premières purées (vers 4–6 mois)\u00A0!'
                   : 'Aucun aliment pour cette réaction'}
               </p>
               <p className="mx-auto mt-1 max-w-xs text-xs" style={{ color: 'var(--ink-muted)' }}>
