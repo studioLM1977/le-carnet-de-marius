@@ -5,6 +5,7 @@ import {
   Download,
   Lock,
   Moon,
+  Music,
   Printer,
   RotateCcw,
   Share,
@@ -31,6 +32,7 @@ import {
 } from '../../lib/backup';
 import { formatFrenchShortDate } from '../../lib/dates';
 import { clearDemoData, seedDemoData } from '../../lib/demoData';
+import { DEFAULT_WELCOME_TRACK_ID } from '../../lib/musicBox';
 import { hashPin } from '../../lib/pin';
 import { playSaveChime, setSoundsEnabled } from '../../lib/soundEngine';
 import {
@@ -39,6 +41,7 @@ import {
   type BeforeInstallPromptEvent,
 } from '../../pwa/registerSw';
 import type { AppSettings, BabyProfile } from '../../types/models';
+import { useMusicBox } from '../audio/MusicBoxProvider';
 import { ProfileEditorSheet } from '../home/ProfileEditorSheet';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { SheetModal } from '../ui/SheetModal';
@@ -56,6 +59,7 @@ export function SettingsPanel({
   onLockNow,
 }: SettingsPanelProps) {
   const { showToast } = useToast();
+  const { currentTrackId, isPlaying, playTrack, stop, dismissWelcome } = useMusicBox();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -248,6 +252,27 @@ export function SettingsPanel({
           subtitle="Palette reposante pour consulter le soir"
           checked={settings.darkMode}
           onChange={(val) => updateSettings({ darkMode: val })}
+        />
+
+        <ToggleRow
+          icon={Music}
+          iconBg="var(--accent-sage-soft)"
+          iconColor="var(--accent-sage)"
+          title="Berceuse douce à l’ouverture"
+          subtitle="Joue « La Berceuse de Marius » en douceur lors de la visite"
+          checked={settings.autoPlayMusicOnVisit ?? true}
+          onChange={(val) => {
+            updateSettings({ autoPlayMusicOnVisit: val });
+            if (!val) {
+              dismissWelcome();
+              if (isPlaying && currentTrackId === DEFAULT_WELCOME_TRACK_ID) {
+                stop(0.6);
+              }
+            } else if (!isPlaying) {
+              playTrack(DEFAULT_WELCOME_TRACK_ID);
+            }
+            showToast(val ? 'Berceuse d’accueil activée' : 'Berceuse d’accueil désactivée');
+          }}
         />
 
         <ToggleRow

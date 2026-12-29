@@ -143,6 +143,7 @@ export async function buildBackupPayload(): Promise<BackupPayloadV1> {
       isDemoDataActive: safeSettings.isDemoDataActive,
       soundsEnabled: safeSettings.soundsEnabled ?? true,
       animationsEnabled: safeSettings.animationsEnabled ?? true,
+      autoPlayMusicOnVisit: safeSettings.autoPlayMusicOnVisit ?? true,
     },
     photos: serializedPhotos,
   };
@@ -496,6 +497,8 @@ export async function importBackupJson(rawText: string): Promise<ParsedBackupSum
           payload.settings?.soundsEnabled ?? baseSettings.soundsEnabled ?? true,
         animationsEnabled:
           payload.settings?.animationsEnabled ?? baseSettings.animationsEnabled ?? true,
+        autoPlayMusicOnVisit:
+          payload.settings?.autoPlayMusicOnVisit ?? baseSettings.autoPlayMusicOnVisit ?? true,
         isDemoDataActive: payload.settings?.isDemoDataActive ?? false,
         lastBackupAt: now,
       });

@@ -8,6 +8,7 @@ import {
   type AudioCategory,
   type StoredAudioClip,
 } from '../../types/models';
+import { useMusicBox } from '../audio/MusicBoxProvider';
 import { SheetModal } from '../ui/SheetModal';
 import { useToast } from '../ui/Toast';
 
@@ -25,6 +26,7 @@ export function VoiceMemoSheet({
   onRequestDelete,
 }: VoiceMemoSheetProps) {
   const { showToast } = useToast();
+  const { pauseForVoice } = useMusicBox();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -116,6 +118,7 @@ export function VoiceMemoSheet({
       return;
     }
 
+    pauseForVoice();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -294,6 +297,7 @@ export function VoiceMemoSheet({
               <div className="flex items-center justify-center gap-2">
                 <button
                   type="button"
+                  data-voice-audio="true"
                   onClick={handleStartRecording}
                   className="btn-secondary px-3 py-1.5 text-[11px]"
                 >
@@ -314,6 +318,7 @@ export function VoiceMemoSheet({
             <div className="flex flex-col items-center gap-2.5">
               <button
                 type="button"
+                data-voice-audio="true"
                 onClick={handleStartRecording}
                 className="btn-primary text-xs"
               >

@@ -4,6 +4,7 @@ import { useAudioUrl } from '../../hooks/useAudioUrl';
 import { formatDuration } from '../../lib/audioUtils';
 import { formatFrenchShortDate } from '../../lib/dates';
 import type { StoredAudioClip } from '../../types/models';
+import { useMusicBox } from '../audio/MusicBoxProvider';
 import { EqualizerBars } from '../audio/MusicBoxSheet';
 
 interface VoiceBoxPanelProps {
@@ -84,6 +85,7 @@ function AudioClipCard({
   onDeactivate: () => void;
   onEdit: () => void;
 }) {
+  const { pauseForVoice } = useMusicBox();
   const audioUrl = useAudioUrl(clip.id);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -105,6 +107,7 @@ function AudioClipCard({
       setPlaying(false);
       onDeactivate();
     } else {
+      pauseForVoice();
       onActivate();
       try {
         await el.play();
@@ -140,6 +143,7 @@ function AudioClipCard({
       <div className="flex items-start gap-3">
         <button
           type="button"
+          data-voice-audio="true"
           onClick={togglePlay}
           disabled={!audioUrl}
           aria-label={playing ? `Mettre en pause ${clip.title}` : `Écouter ${clip.title}`}

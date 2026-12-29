@@ -1,5 +1,6 @@
-import { Pause, Play, X } from 'lucide-react';
+import { Music, Pause, Play, X } from 'lucide-react';
 import { formatDuration } from '../../lib/audioUtils';
+import { DEFAULT_WELCOME_TRACK_ID } from '../../lib/musicBox';
 import { EqualizerBars } from './MusicBoxSheet';
 import { useMusicBox } from './MusicBoxProvider';
 
@@ -7,11 +8,69 @@ export function MiniMusicPlayer() {
   const {
     currentTrack,
     isPlaying,
+    awaitingWelcomeGesture,
     remainingSeconds,
+    playTrack,
     togglePlay,
     stop,
+    dismissWelcome,
     openDrawer,
   } = useMusicBox();
+
+  if (!currentTrack && awaitingWelcomeGesture) {
+    return (
+      <div
+        className="no-print animate-sheet-up fixed left-1/2 z-30 w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2"
+        style={{ bottom: 'calc(4.75rem + var(--safe-bottom))' }}
+      >
+        <div
+          className="flex items-center gap-2 rounded-full border py-1.5 pl-3 pr-2 shadow-lg backdrop-blur-md"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--bg-card) 94%, transparent)',
+            borderColor: 'var(--border-soft)',
+            boxShadow: 'var(--shadow-float)',
+          }}
+        >
+          <button
+            type="button"
+            data-play-welcome-music="true"
+            onClick={() => playTrack(DEFAULT_WELCOME_TRACK_ID)}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          >
+            <span
+              className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: 'var(--accent-sage-soft)',
+                color: 'var(--accent-sage)',
+              }}
+            >
+              <Music className="h-3.5 w-3.5" />
+            </span>
+            <span
+              className="truncate text-xs font-semibold"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              🎹 La Berceuse de Marius · écouter
+            </span>
+          </button>
+
+          <button
+            type="button"
+            data-dismiss-welcome-music="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              dismissWelcome();
+            }}
+            aria-label="Ne pas lancer la berceuse"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+            style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!currentTrack) return null;
 

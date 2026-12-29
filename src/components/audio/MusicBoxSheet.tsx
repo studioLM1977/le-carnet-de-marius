@@ -1,6 +1,11 @@
 import { Music, Pause, Play, Square, Timer, Volume2, Wind } from 'lucide-react';
 import { formatDuration } from '../../lib/audioUtils';
-import { AMBIENCE_TRACKS, LULLABY_TRACKS, type MusicTrack } from '../../lib/musicBox';
+import {
+  AMBIENCE_TRACKS,
+  DEFAULT_WELCOME_TRACK_ID,
+  LULLABY_TRACKS,
+  type MusicTrack,
+} from '../../lib/musicBox';
 import { playTap } from '../../lib/soundEngine';
 import { SheetModal } from '../ui/SheetModal';
 import { useMusicBox, type SleepTimerMinutes } from './MusicBoxProvider';
@@ -83,12 +88,25 @@ export function MusicBoxSheet() {
           {track.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <p
-            className="truncate text-sm font-semibold"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            {track.title}
-          </p>
+          <div className="flex items-center gap-1.5">
+            <p
+              className="truncate text-sm font-semibold"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              {track.title}
+            </p>
+            {track.id === DEFAULT_WELCOME_TRACK_ID && (
+              <span
+                className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                style={{
+                  backgroundColor: 'var(--accent-peach-soft)',
+                  color: 'var(--accent-peach-ink)',
+                }}
+              >
+                Accueil
+              </span>
+            )}
+          </div>
           <p
             className="truncate text-[11px]"
             style={{ color: 'var(--ink-muted)' }}
@@ -122,7 +140,7 @@ export function MusicBoxSheet() {
       open={drawerOpen}
       onClose={closeDrawer}
       title="Berceuses & Ambiances"
-      subtitle="Boîte à musique & sons apaisants 100 % hors-ligne"
+      subtitle="Piano feutré, harpe douce & ambiances 100 % hors-ligne"
     >
       <div className="space-y-4">
         {/* Active player header card */}

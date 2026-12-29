@@ -236,6 +236,7 @@ export interface AppSettings {
   maxMonthIndex: number;
   soundsEnabled?: boolean;
   animationsEnabled?: boolean;
+  autoPlayMusicOnVisit?: boolean;
 }
 
 export interface SerializedPhoto {

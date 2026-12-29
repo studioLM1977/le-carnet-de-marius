@@ -137,7 +137,10 @@ function CarnetAppContent() {
 
   return (
     <CelebrationProvider enabled={animationsEnabled}>
-      <MusicBoxProvider>
+      <MusicBoxProvider
+        autoPlayOnVisit={settings.autoPlayMusicOnVisit ?? true}
+        locked={Boolean(locked && settings.pinEnabled && settings.pinHash)}
+      >
         {locked && settings.pinEnabled && settings.pinHash ? (
           <PinLockScreen
             firstName={profile.firstName}

@@ -19,6 +19,7 @@ import {
   type TasteDiscoveryEntry,
   type TasteReaction,
 } from '../../types/models';
+import { useMusicBox } from '../audio/MusicBoxProvider';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { SheetModal } from '../ui/SheetModal';
 import { useToast } from '../ui/Toast';
@@ -667,6 +668,7 @@ function WordCard({
   entry: FirstWordEntry;
   onEdit: () => void;
 }) {
+  const { pauseForVoice } = useMusicBox();
   const audioUrl = useAudioUrl(entry.audioClipId);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
@@ -677,6 +679,7 @@ function WordCard({
       audioRef.current.pause();
       setPlaying(false);
     } else {
+      pauseForVoice();
       try {
         await audioRef.current.play();
         setPlaying(true);
@@ -707,6 +710,7 @@ function WordCard({
             {audioUrl && (
               <button
                 type="button"
+                data-voice-audio="true"
                 onClick={togglePlay}
                 aria-label="Écouter la note associée"
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white"

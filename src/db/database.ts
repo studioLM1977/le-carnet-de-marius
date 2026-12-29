@@ -130,6 +130,7 @@ export function createDefaultSettings(): AppSettings {
     maxMonthIndex: 12,
     soundsEnabled: true,
     animationsEnabled: true,
+    autoPlayMusicOnVisit: true,
   };
 }
 
