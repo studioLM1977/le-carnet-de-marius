@@ -1,16 +1,16 @@
-const CACHE_NAME = 'carnet-marius-v1';
+const CACHE_NAME = 'carnet-marius-v2';
 
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/favicon.svg',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png',
-  '/demo/marius-m0.webp',
-  '/demo/marius-m1.webp',
-  '/demo/promenade-marseille.webp',
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './favicon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+  './demo/marius-m0.webp',
+  './demo/marius-m1.webp',
+  './demo/promenade-marseille.webp',
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,16 +48,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Never intercept cross-origin font CSS aggressively; use stale-while-revalidate for same-origin
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
           return response;
         })
-        .catch(() => caches.match('/index.html').then((cached) => cached || caches.match('/')))
+        .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
     );
     return;
   }

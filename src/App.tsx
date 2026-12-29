@@ -90,7 +90,7 @@ function CarnetAppContent() {
         style={{ backgroundColor: 'var(--bg-canvas)' }}
       >
         <img
-          src="/icons/icon-192.png"
+          src={`${import.meta.env.BASE_URL}icons/icon-192.png`}
           alt="Le Carnet de Marius"
           className="h-20 w-20 rounded-3xl shadow-sm"
         />
