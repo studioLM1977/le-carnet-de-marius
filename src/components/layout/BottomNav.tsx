@@ -1,4 +1,5 @@
 import { BookHeart, Home, LineChart, Settings, SlidersHorizontal, Users } from 'lucide-react';
+import { playTap } from '../../lib/soundEngine';
 import type { AppTab } from '../../types/models';
 
 interface BottomNavProps {
@@ -46,7 +47,10 @@ export function BottomNav({
             <button
               key={item.id}
               type="button"
-              onClick={() => onSelect(item.id)}
+              onClick={() => {
+                if (!active) playTap();
+                onSelect(item.id);
+              }}
               aria-current={active ? 'page' : undefined}
               className="flex flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 transition-all"
               style={{
@@ -54,7 +58,11 @@ export function BottomNav({
                 color: active ? 'var(--accent-sage)' : 'var(--ink-muted)',
               }}
             >
-              <Icon className="h-[1.2rem] w-[1.2rem]" strokeWidth={active ? 2.2 : 1.8} />
+              <Icon
+                key={active ? `${item.id}-active` : item.id}
+                className={`h-[1.2rem] w-[1.2rem] ${active ? 'animate-nav-pop' : ''}`}
+                strokeWidth={active ? 2.2 : 1.8}
+              />
               <span
                 className="text-[11px] leading-tight"
                 style={{ fontWeight: active ? 600 : 500 }}

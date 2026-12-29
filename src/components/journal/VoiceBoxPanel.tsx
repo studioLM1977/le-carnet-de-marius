@@ -4,6 +4,7 @@ import { useAudioUrl } from '../../hooks/useAudioUrl';
 import { formatDuration } from '../../lib/audioUtils';
 import { formatFrenchShortDate } from '../../lib/dates';
 import type { StoredAudioClip } from '../../types/models';
+import { EqualizerBars } from '../audio/MusicBoxSheet';
 
 interface VoiceBoxPanelProps {
   clips: StoredAudioClip[];
@@ -165,7 +166,7 @@ function AudioClipCard({
                     color: 'var(--accent-peach-ink)',
                   }}
                 >
-                  <Volume2 className="h-2.5 w-2.5" />
+                  {playing ? <EqualizerBars active /> : <Volume2 className="h-2.5 w-2.5" />}
                   {clip.category}
                 </span>
                 {clip.speaker && (

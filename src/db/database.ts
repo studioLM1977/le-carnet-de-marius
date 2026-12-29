@@ -128,6 +128,8 @@ export function createDefaultSettings(): AppSettings {
     isDemoDataActive: false,
     lastBackupAt: null,
     maxMonthIndex: 12,
+    soundsEnabled: true,
+    animationsEnabled: true,
   };
 }
 

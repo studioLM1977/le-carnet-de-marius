@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Lock, Trash2 } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { RELATION_SUGGESTIONS } from '../../lib/milestones';
+import { playEnvelopeSeal, playMilestoneFanfare } from '../../lib/soundEngine';
 import type { GuestbookEntry } from '../../types/models';
+import { useCelebration } from '../ui/CelebrationOverlay';
 import { SheetModal } from '../ui/SheetModal';
 import { useToast } from '../ui/Toast';
 
@@ -20,6 +22,7 @@ export function GuestbookEditorSheet({
   onRequestDelete,
 }: GuestbookEditorSheetProps) {
   const { showToast } = useToast();
+  const { celebrate } = useCelebration();
   const [author, setAuthor] = useState('');
   const [relation, setRelation] = useState('');
   const [message, setMessage] = useState('');
@@ -57,6 +60,13 @@ export function GuestbookEditorSheet({
       createdAt: editing?.createdAt || new Date().toISOString(),
     });
 
+    if (sealed) {
+      playEnvelopeSeal();
+      celebrate('stars');
+    } else {
+      playMilestoneFanfare();
+      celebrate('hearts');
+    }
     showToast(sealed ? 'Lettre scellée pour ses 18 ans' : 'Message ajouté au livre d’or');
     onClose();
   };

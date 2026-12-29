@@ -10,9 +10,12 @@ import {
   Share,
   SlidersHorizontal,
   Smartphone,
+  Sparkles,
   Sun,
   Trash2,
   Upload,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   createDefaultSettings,
@@ -29,6 +32,7 @@ import {
 import { formatFrenchShortDate } from '../../lib/dates';
 import { clearDemoData, seedDemoData } from '../../lib/demoData';
 import { hashPin } from '../../lib/pin';
+import { playSaveChime, setSoundsEnabled } from '../../lib/soundEngine';
 import {
   isStandaloneMode,
   subscribeInstallPrompt,
@@ -244,6 +248,34 @@ export function SettingsPanel({
           subtitle="Palette reposante pour consulter le soir"
           checked={settings.darkMode}
           onChange={(val) => updateSettings({ darkMode: val })}
+        />
+
+        <ToggleRow
+          icon={(settings.soundsEnabled ?? true) ? Volume2 : VolumeX}
+          iconBg="var(--accent-peach-soft)"
+          iconColor="var(--accent-peach-ink)"
+          title="Sons doux de l’interface"
+          subtitle="Carillons, bruissement papier et notes célesta"
+          checked={settings.soundsEnabled ?? true}
+          onChange={(val) => {
+            setSoundsEnabled(val);
+            updateSettings({ soundsEnabled: val });
+            if (val) playSaveChime();
+            showToast(val ? 'Sons doux activés' : 'Sons doux coupés');
+          }}
+        />
+
+        <ToggleRow
+          icon={Sparkles}
+          iconBg="var(--accent-sage-soft)"
+          iconColor="var(--accent-sage)"
+          title="Animations & effets poétiques"
+          subtitle="Étoiles scintillantes, transitions et confettis papier"
+          checked={settings.animationsEnabled ?? true}
+          onChange={(val) => {
+            updateSettings({ animationsEnabled: val });
+            showToast(val ? 'Animations activées' : 'Animations réduites');
+          }}
         />
 
         <div className="flex items-center justify-between gap-3 px-4 py-3.5">

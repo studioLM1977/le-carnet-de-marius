@@ -3,11 +3,13 @@ import { Trash2 } from 'lucide-react';
 import { createId, db, deletePhotoIfUnused } from '../../db/database';
 import { todayInputDate } from '../../lib/dates';
 import { MOOD_EMOJIS } from '../../lib/milestones';
+import { playMilestoneFanfare, playSaveChime } from '../../lib/soundEngine';
 import {
   MEMORY_CATEGORIES,
   type MemoryCategory,
   type MemoryEntry,
 } from '../../types/models';
+import { useCelebration } from '../ui/CelebrationOverlay';
 import { PhotoPicker } from '../ui/PhotoPicker';
 import { SheetModal } from '../ui/SheetModal';
 import { useToast } from '../ui/Toast';
@@ -36,6 +38,7 @@ export function MemoryEditorSheet({
   onRequestDelete,
 }: MemoryEditorSheetProps) {
   const { showToast } = useToast();
+  const { celebrate } = useCelebration();
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(todayInputDate());
   const [category, setCategory] = useState<MemoryCategory>('Éveil');
@@ -91,6 +94,13 @@ export function MemoryEditorSheet({
     await db.memories.put(record);
     if (prevPhotoId && prevPhotoId !== photoId) {
       await deletePhotoIfUnused(prevPhotoId);
+    }
+
+    if (isMilestone && !editing?.isMilestone) {
+      playMilestoneFanfare();
+      celebrate('stars');
+    } else {
+      playSaveChime();
     }
 
     showToast(editing ? 'Souvenir mis à jour' : 'Souvenir ajouté au carnet');

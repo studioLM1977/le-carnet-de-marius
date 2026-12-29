@@ -234,6 +234,8 @@ export interface AppSettings {
   isDemoDataActive: boolean;
   lastBackupAt: string | null;
   maxMonthIndex: number;
+  soundsEnabled?: boolean;
+  animationsEnabled?: boolean;
 }
 
 export interface SerializedPhoto {

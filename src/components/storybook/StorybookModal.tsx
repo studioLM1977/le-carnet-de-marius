@@ -10,12 +10,10 @@ import {
   Pause,
   Play,
   Sparkles,
-  Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { useAllPhotoUrls } from '../../hooks/usePhotoUrl';
-import { createDemoLullabyWavBlob } from '../../lib/audioUtils';
 import {
   calculateBabyAge,
   formatFrenchDate,
@@ -23,6 +21,7 @@ import {
   formatTimeFromIso,
   formatWeightKg,
 } from '../../lib/dates';
+import { playPageTurn } from '../../lib/soundEngine';
 import { computeTeethOrder } from '../../lib/teethData';
 import type {
   BabyProfile,
@@ -34,6 +33,8 @@ import type {
   TasteDiscoveryEntry,
   ToothRecord,
 } from '../../types/models';
+import { useMusicBox } from '../audio/MusicBoxProvider';
+import { EqualizerBars } from '../audio/MusicBoxSheet';
 
 interface StorybookModalProps {
   open: boolean;
@@ -67,14 +68,18 @@ export function StorybookModal({
   teeth,
   firstWords,
   tastes,
-  audioClips,
 }: StorybookModalProps) {
+  const {
+    isPlaying: isMusicPlaying,
+    currentTrackId,
+    playTrack,
+    togglePlay,
+    openDrawer: openMusicDrawer,
+  } = useMusicBox();
   const [pageIdx, setPageIdx] = useState(0);
+  const [direction, setDirection] = useState<'next' | 'prev'>('next');
   const [autoPlay, setAutoPlay] = useState(false);
-  const [lullabyOn, setLullabyOn] = useState(false);
   const touchStartX = useRef<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioObjectUrlRef = useRef<string | null>(null);
 
   const photoUrls = useAllPhotoUrls(open);
   const age = calculateBabyAge(profile.birthDate);
@@ -123,26 +128,13 @@ export function StorybookModal({
     return list;
   }, [hasCapsule, monthlyCards, memories, firstWords.length, orderedTeeth.length, tastes.length, guestbook.length]);
 
-  const stopLullaby = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-    setLullabyOn(false);
-  };
-
   useEffect(() => {
     if (!open) {
-      stopLullaby();
       setAutoPlay(false);
-      if (audioObjectUrlRef.current) {
-        URL.revokeObjectURL(audioObjectUrlRef.current);
-        audioObjectUrlRef.current = null;
-      }
-      audioRef.current = null;
       return;
     }
     setPageIdx(0);
+    setDirection('next');
     setAutoPlay(false);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -151,35 +143,28 @@ export function StorybookModal({
     };
   }, [open]);
 
-  const toggleLullaby = async () => {
-    if (lullabyOn) {
-      stopLullaby();
-      return;
-    }
-
-    try {
-      if (!audioRef.current) {
-        const preferred =
-          audioClips.find((c) => c.category === 'Berceuse') || null;
-        const blob = preferred ? preferred.blob : createDemoLullabyWavBlob().blob;
-        const url = URL.createObjectURL(blob);
-        audioObjectUrlRef.current = url;
-        const el = new Audio(url);
-        el.loop = true;
-        el.volume = 0.45;
-        audioRef.current = el;
-      }
-      await audioRef.current.play();
-      setLullabyOn(true);
-    } catch {
-      setLullabyOn(false);
+  const toggleLullaby = () => {
+    if (!currentTrackId) {
+      playTrack('brahms');
+    } else {
+      togglePlay();
     }
   };
 
   const canPrev = pageIdx > 0;
   const canNext = pageIdx < pages.length - 1;
-  const goPrev = () => setPageIdx((i) => Math.max(0, i - 1));
-  const goNext = () => setPageIdx((i) => Math.min(pages.length - 1, i + 1));
+  const goPrev = () => {
+    if (!canPrev) return;
+    setDirection('prev');
+    playPageTurn();
+    setPageIdx((i) => Math.max(0, i - 1));
+  };
+  const goNext = () => {
+    if (!canNext) return;
+    setDirection('next');
+    playPageTurn();
+    setPageIdx((i) => Math.min(pages.length - 1, i + 1));
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -199,6 +184,8 @@ export function StorybookModal({
       return;
     }
     const id = window.setTimeout(() => {
+      setDirection('next');
+      playPageTurn();
       setPageIdx((i) => Math.min(pages.length - 1, i + 1));
     }, 5000);
     return () => window.clearTimeout(id);
@@ -212,7 +199,7 @@ export function StorybookModal({
 
   return createPortal(
     <div
-      className="no-print stationery-bg fixed inset-0 z-[72] flex flex-col"
+      className="no-print stationery-bg fixed inset-0 z-[45] flex flex-col"
       style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}
       role="dialog"
       aria-modal="true"
@@ -238,19 +225,24 @@ export function StorybookModal({
           <button
             type="button"
             onClick={toggleLullaby}
-            aria-label={lullabyOn ? 'Couper la berceuse' : 'Jouer la berceuse'}
+            aria-label={isMusicPlaying ? 'Couper la berceuse' : 'Jouer la berceuse'}
             className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
             style={{
-              backgroundColor: lullabyOn ? 'var(--accent-peach-soft)' : 'var(--bg-subtle)',
-              color: lullabyOn ? 'var(--accent-peach-ink)' : 'var(--ink-secondary)',
+              backgroundColor: isMusicPlaying ? 'var(--accent-peach-soft)' : 'var(--bg-subtle)',
+              color: isMusicPlaying ? 'var(--accent-peach-ink)' : 'var(--ink-secondary)',
             }}
           >
-            {lullabyOn ? (
-              <Volume2 className="h-3.5 w-3.5" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5" />
-            )}
-            <Music className="h-3 w-3" />
+            {isMusicPlaying ? <EqualizerBars active /> : <VolumeX className="h-3.5 w-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={openMusicDrawer}
+            aria-label="Choisir une berceuse"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors"
+            style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--ink-secondary)' }}
+          >
+            <Music className="h-3.5 w-3.5" />
           </button>
 
           <button
@@ -303,7 +295,9 @@ export function StorybookModal({
       >
         <div
           key={pageIdx}
-          className="paper-card animate-page-reveal mx-auto flex w-full max-w-md flex-col items-center justify-center p-6 text-center sm:p-8"
+          className={`paper-card mx-auto flex w-full max-w-md flex-col items-center justify-center p-6 text-center sm:p-8 ${
+            direction === 'next' ? 'animate-book-next' : 'animate-book-prev'
+          }`}
           style={{ minHeight: '420px' }}
         >
           {activePage.kind === 'cover' && (

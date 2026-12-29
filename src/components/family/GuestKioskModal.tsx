@@ -15,7 +15,9 @@ import { formatDuration, pickSupportedAudioMimeType } from '../../lib/audioUtils
 import { todayInputDate } from '../../lib/dates';
 import { RELATION_SUGGESTIONS } from '../../lib/milestones';
 import { verifyPin } from '../../lib/pin';
+import { playEnvelopeSeal, playMilestoneFanfare } from '../../lib/soundEngine';
 import type { AppSettings } from '../../types/models';
+import { useCelebration } from '../ui/CelebrationOverlay';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { SheetModal } from '../ui/SheetModal';
 
@@ -32,6 +34,7 @@ export function GuestKioskModal({
   firstName,
   settings,
 }: GuestKioskModalProps) {
+  const { celebrate } = useCelebration();
   const [mode, setMode] = useState<'write' | 'voice'>('write');
   const [submitted, setSubmitted] = useState(false);
 
@@ -150,6 +153,13 @@ export function GuestKioskModal({
       sealed,
       createdAt: new Date().toISOString(),
     });
+    if (sealed) {
+      playEnvelopeSeal();
+      celebrate('stars');
+    } else {
+      playMilestoneFanfare();
+      celebrate('hearts');
+    }
     setSubmitted(true);
   };
 

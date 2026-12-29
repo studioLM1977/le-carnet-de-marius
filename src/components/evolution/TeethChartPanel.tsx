@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Info, Sparkles, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
 import { formatFrenchShortDate, todayInputDate } from '../../lib/dates';
+import { playToothPop } from '../../lib/soundEngine';
 import {
   BABY_TEETH,
   computeTeethOrder,
   type BabyToothSpec,
 } from '../../lib/teethData';
 import type { ToothRecord } from '../../types/models';
+import { useCelebration } from '../ui/CelebrationOverlay';
 import { SheetModal } from '../ui/SheetModal';
 import { useToast } from '../ui/Toast';
 
@@ -51,7 +53,9 @@ function getToothRadius(widthType: BabyToothSpec['widthType']) {
 
 export function TeethChartPanel({ teeth, firstName }: TeethChartPanelProps) {
   const { showToast } = useToast();
+  const { celebrate } = useCelebration();
   const [selectedTooth, setSelectedTooth] = useState<BabyToothSpec | null>(null);
+  const [lastAddedToothId, setLastAddedToothId] = useState<string | null>(null);
   const [dateInput, setDateInput] = useState(todayInputDate());
   const [noteInput, setNoteInput] = useState('');
 
@@ -69,11 +73,18 @@ export function TeethChartPanel({ teeth, firstName }: TeethChartPanelProps) {
   const handleSaveTooth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTooth || !dateInput) return;
+    const isNew = !orderById.has(selectedTooth.toothId);
     await db.teeth.put({
       toothId: selectedTooth.toothId,
       eruptedDate: dateInput,
       note: noteInput.trim(),
     });
+    if (isNew) {
+      setLastAddedToothId(selectedTooth.toothId);
+      playToothPop();
+      celebrate('petals');
+      window.setTimeout(() => setLastAddedToothId(null), 900);
+    }
     showToast(`${selectedTooth.shortName} enregistrée`);
     setSelectedTooth(null);
   };
@@ -192,6 +203,7 @@ export function TeethChartPanel({ teeth, firstName }: TeethChartPanelProps) {
                       openToothEditor(spec);
                     }
                   }}
+                  className={spec.toothId === lastAddedToothId ? 'animate-tooth-pop' : undefined}
                   style={{ cursor: 'pointer' }}
                 >
                   <ellipse

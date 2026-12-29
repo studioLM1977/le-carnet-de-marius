@@ -7,13 +7,18 @@ import {
   db,
 } from './db/database';
 import { seedDemoData } from './lib/demoData';
+import { setSoundsEnabled } from './lib/soundEngine';
 import type { AppTab } from './types/models';
+import { MiniMusicPlayer } from './components/audio/MiniMusicPlayer';
+import { MusicBoxProvider } from './components/audio/MusicBoxProvider';
+import { MusicBoxSheet } from './components/audio/MusicBoxSheet';
 import { PhotoAlbumModal } from './components/gallery/PhotoAlbumModal';
 import { BottomNav } from './components/layout/BottomNav';
 import { PrintableBook } from './components/print/PrintableBook';
 import { GlobalSearchModal } from './components/search/GlobalSearchModal';
 import { PinLockScreen } from './components/security/PinLockScreen';
 import { StorybookModal } from './components/storybook/StorybookModal';
+import { CelebrationProvider } from './components/ui/CelebrationOverlay';
 import { Lightbox } from './components/ui/Lightbox';
 import { ToastProvider } from './components/ui/Toast';
 import { EvolutionPage } from './pages/EvolutionPage';
@@ -76,6 +81,9 @@ function CarnetAppContent() {
   const firstWords = useLiveQuery(() => db.firstWords.toArray(), []) || [];
   const tastes = useLiveQuery(() => db.tastes.toArray(), []) || [];
 
+  const soundsEnabled = settings?.soundsEnabled ?? true;
+  const animationsEnabled = settings?.animationsEnabled ?? true;
+
   // Sync dark mode attribute & theme-color meta tag
   useEffect(() => {
     const isDark = Boolean(settings?.darkMode);
@@ -85,6 +93,18 @@ function CarnetAppContent() {
       metaTheme.setAttribute('content', isDark ? '#191E1D' : '#6B9080');
     }
   }, [settings?.darkMode]);
+
+  // Sync sound engine & reduced-motion preference
+  useEffect(() => {
+    setSoundsEnabled(soundsEnabled);
+  }, [soundsEnabled]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute(
+      'data-reduced-motion',
+      animationsEnabled ? 'false' : 'true'
+    );
+  }, [animationsEnabled]);
 
   // Scroll to top when switching tabs
   useEffect(() => {
@@ -100,7 +120,7 @@ function CarnetAppContent() {
         <img
           src={`${import.meta.env.BASE_URL}icons/icon-192.png`}
           alt="Le Carnet de Marius"
-          className="h-20 w-20 rounded-3xl shadow-sm"
+          className="animate-float-slow h-20 w-20 rounded-3xl shadow-sm"
         />
         <p
           className="font-serif-editorial text-xl font-medium"
@@ -116,146 +136,152 @@ function CarnetAppContent() {
   }
 
   return (
-    <>
-      {locked && settings.pinEnabled && settings.pinHash ? (
-        <PinLockScreen
-          firstName={profile.firstName}
-          pinHash={settings.pinHash}
-          onUnlock={() => setLocked(false)}
-        />
-      ) : (
-        <div
-          className="no-print stationery-bg min-h-dvh"
-          style={{ backgroundColor: 'var(--bg-canvas)' }}
-        >
-          <main
-            className="mx-auto w-full max-w-xl px-4 pb-28 pt-5 sm:px-5 sm:pt-7"
-            style={{ paddingTop: 'max(1.25rem, var(--safe-top))' }}
+    <CelebrationProvider enabled={animationsEnabled}>
+      <MusicBoxProvider>
+        {locked && settings.pinEnabled && settings.pinHash ? (
+          <PinLockScreen
+            firstName={profile.firstName}
+            pinHash={settings.pinHash}
+            onUnlock={() => setLocked(false)}
+          />
+        ) : (
+          <div
+            className="no-print stationery-bg min-h-dvh"
+            style={{ backgroundColor: 'var(--bg-canvas)' }}
           >
-            {activeTab === 'home' && (
-              <HomePage
-                profile={profile}
-                measurements={measurements}
-                memories={memories}
-                monthlyCards={monthlyCards}
-                practical={practical}
-                settings={settings}
-                onNavigate={setActiveTab}
-                onOpenPhoto={(src, caption) => setLightbox({ src, caption })}
-                onOpenSearch={() => setSearchOpen(true)}
-                onOpenAlbum={() => setAlbumOpen(true)}
-                onOpenStorybook={() => setStorybookOpen(true)}
-              />
-            )}
+            <main
+              className="mx-auto w-full max-w-xl px-4 pb-32 pt-5 sm:px-5 sm:pt-7"
+              style={{ paddingTop: 'max(1.25rem, var(--safe-top))' }}
+            >
+              {activeTab === 'home' && (
+                <HomePage
+                  profile={profile}
+                  measurements={measurements}
+                  memories={memories}
+                  monthlyCards={monthlyCards}
+                  practical={practical}
+                  settings={settings}
+                  onNavigate={setActiveTab}
+                  onOpenPhoto={(src, caption) => setLightbox({ src, caption })}
+                  onOpenSearch={() => setSearchOpen(true)}
+                  onOpenAlbum={() => setAlbumOpen(true)}
+                  onOpenStorybook={() => setStorybookOpen(true)}
+                />
+              )}
 
-            {activeTab === 'journal' && (
-              <JournalPage
-                profile={profile}
-                memories={memories}
-                audioClips={audioClips}
-                onOpenPhoto={(src, caption) => setLightbox({ src, caption })}
-                onOpenSearch={() => setSearchOpen(true)}
-              />
-            )}
+              {activeTab === 'journal' && (
+                <JournalPage
+                  profile={profile}
+                  memories={memories}
+                  audioClips={audioClips}
+                  onOpenPhoto={(src, caption) => setLightbox({ src, caption })}
+                  onOpenSearch={() => setSearchOpen(true)}
+                />
+              )}
 
-            {activeTab === 'evolution' && (
-              <EvolutionPage
-                profile={profile}
-                monthlyCards={monthlyCards}
-                measurements={measurements}
-                teeth={teeth}
-                firstWords={firstWords}
-                tastes={tastes}
-                audioClips={audioClips}
-                settings={settings}
-              />
-            )}
+              {activeTab === 'evolution' && (
+                <EvolutionPage
+                  profile={profile}
+                  monthlyCards={monthlyCards}
+                  measurements={measurements}
+                  teeth={teeth}
+                  firstWords={firstWords}
+                  tastes={tastes}
+                  audioClips={audioClips}
+                  settings={settings}
+                />
+              )}
 
-            {activeTab === 'family' && (
-              <FamilyPage
-                profile={profile}
-                relatives={relatives}
-                guestbook={guestbook}
-                settings={settings}
-              />
-            )}
+              {activeTab === 'family' && (
+                <FamilyPage
+                  profile={profile}
+                  relatives={relatives}
+                  guestbook={guestbook}
+                  settings={settings}
+                />
+              )}
 
-            {activeTab === 'settings' && (
-              <SettingsPage
-                profile={profile}
-                practical={practical}
-                settings={settings}
-                onLockNow={() => setLocked(true)}
-              />
-            )}
-          </main>
+              {activeTab === 'settings' && (
+                <SettingsPage
+                  profile={profile}
+                  practical={practical}
+                  settings={settings}
+                  onLockNow={() => setLocked(true)}
+                />
+              )}
+            </main>
 
-          <BottomNav
-            activeTab={activeTab}
-            onSelect={setActiveTab}
-            practicalModeEnabled={settings.practicalModeEnabled}
-          />
+            <MiniMusicPlayer />
 
-          <GlobalSearchModal
-            open={searchOpen}
-            onClose={() => setSearchOpen(false)}
-            data={{
-              memories,
-              audioClips,
-              firstWords,
-              tastes,
-              relatives,
-              guestbook,
-              measurements,
-              appointments: practical.appointments,
-            }}
-            onNavigate={setActiveTab}
-          />
+            <BottomNav
+              activeTab={activeTab}
+              onSelect={setActiveTab}
+              practicalModeEnabled={settings.practicalModeEnabled}
+            />
 
-          <PhotoAlbumModal
-            open={albumOpen}
-            onClose={() => setAlbumOpen(false)}
-            profile={profile}
-            memories={memories}
-            monthlyCards={monthlyCards}
-            relatives={relatives}
-          />
+            <MusicBoxSheet />
 
-          <StorybookModal
-            open={storybookOpen}
-            onClose={() => setStorybookOpen(false)}
-            profile={profile}
-            monthlyCards={monthlyCards}
-            memories={memories}
-            guestbook={guestbook}
-            teeth={teeth}
-            firstWords={firstWords}
-            tastes={tastes}
-            audioClips={audioClips}
-          />
+            <GlobalSearchModal
+              open={searchOpen}
+              onClose={() => setSearchOpen(false)}
+              data={{
+                memories,
+                audioClips,
+                firstWords,
+                tastes,
+                relatives,
+                guestbook,
+                measurements,
+                appointments: practical.appointments,
+              }}
+              onNavigate={setActiveTab}
+            />
 
-          <Lightbox
-            src={lightbox?.src || null}
-            caption={lightbox?.caption}
-            onClose={() => setLightbox(null)}
-          />
-        </div>
-      )}
+            <PhotoAlbumModal
+              open={albumOpen}
+              onClose={() => setAlbumOpen(false)}
+              profile={profile}
+              memories={memories}
+              monthlyCards={monthlyCards}
+              relatives={relatives}
+            />
 
-      {/* A4 Print / PDF view revealed strictly via @media print */}
-      <PrintableBook
-        profile={profile}
-        measurements={measurements}
-        memories={memories}
-        monthlyCards={monthlyCards}
-        relatives={relatives}
-        guestbook={guestbook}
-        teeth={teeth}
-        audioClips={audioClips}
-        firstWords={firstWords}
-        tastes={tastes}
-      />
-    </>
+            <StorybookModal
+              open={storybookOpen}
+              onClose={() => setStorybookOpen(false)}
+              profile={profile}
+              monthlyCards={monthlyCards}
+              memories={memories}
+              guestbook={guestbook}
+              teeth={teeth}
+              firstWords={firstWords}
+              tastes={tastes}
+              audioClips={audioClips}
+            />
+
+            <Lightbox
+              src={lightbox?.src || null}
+              caption={lightbox?.caption}
+              onClose={() => setLightbox(null)}
+            />
+          </div>
+        )}
+
+        {/* A4 Print / PDF view revealed strictly via @media print */}
+        <PrintableBook
+          profile={profile}
+          measurements={measurements}
+          memories={memories}
+          monthlyCards={monthlyCards}
+          relatives={relatives}
+          guestbook={guestbook}
+          teeth={teeth}
+          audioClips={audioClips}
+          firstWords={firstWords}
+          tastes={tastes}
+        />
+      </MusicBoxProvider>
+    </CelebrationProvider>
   );
 }
 

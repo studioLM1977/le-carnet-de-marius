@@ -6,11 +6,13 @@ import {
   type ShareCardTheme,
 } from '../../lib/shareCardCanvas';
 import { formatFrenchShortDate, formatHeightCm, formatWeightKg } from '../../lib/dates';
+import { playCameraShutter } from '../../lib/soundEngine';
 import type {
   BabyProfile,
   GrowthMeasurement,
   MonthlyCard,
 } from '../../types/models';
+import { useCelebration } from '../ui/CelebrationOverlay';
 import { SheetModal } from '../ui/SheetModal';
 import { useToast } from '../ui/Toast';
 
@@ -44,6 +46,7 @@ export function MonthiversaryCardSheet({
   initialPhotoId,
 }: MonthiversaryCardSheetProps) {
   const { showToast } = useToast();
+  const { celebrate } = useCelebration();
   const [format, setFormat] = useState<ShareCardFormat>('square');
   const [theme, setTheme] = useState<ShareCardTheme>('sage');
   const [badgeText, setBadgeText] = useState(initialBadgeText);
@@ -150,6 +153,8 @@ export function MonthiversaryCardSheet({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    playCameraShutter();
+    celebrate('stars');
     showToast('Carte PNG téléchargée');
   };
 
@@ -167,6 +172,8 @@ export function MonthiversaryCardSheet({
           title: `Le Carnet de ${profile.firstName}`,
           text: `${profile.firstName} — ${badgeText}`,
         });
+        playCameraShutter();
+        celebrate('stars');
         return;
       } catch (err) {
         if ((err as Error).name === 'AbortError') return;

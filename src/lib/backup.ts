@@ -141,6 +141,8 @@ export async function buildBackupPayload(): Promise<BackupPayloadV1> {
       darkMode: safeSettings.darkMode,
       maxMonthIndex: safeSettings.maxMonthIndex,
       isDemoDataActive: safeSettings.isDemoDataActive,
+      soundsEnabled: safeSettings.soundsEnabled ?? true,
+      animationsEnabled: safeSettings.animationsEnabled ?? true,
     },
     photos: serializedPhotos,
   };
@@ -490,6 +492,10 @@ export async function importBackupJson(rawText: string): Promise<ParsedBackupSum
           12,
           payload.settings?.maxMonthIndex ?? baseSettings.maxMonthIndex
         ),
+        soundsEnabled:
+          payload.settings?.soundsEnabled ?? baseSettings.soundsEnabled ?? true,
+        animationsEnabled:
+          payload.settings?.animationsEnabled ?? baseSettings.animationsEnabled ?? true,
         isDemoDataActive: payload.settings?.isDemoDataActive ?? false,
         lastBackupAt: now,
       });

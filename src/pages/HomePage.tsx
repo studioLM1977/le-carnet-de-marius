@@ -36,6 +36,10 @@ import type {
   MonthlyCard,
   PracticalData,
 } from '../types/models';
+import { playMilestoneFanfare, playTap } from '../lib/soundEngine';
+import { useMusicBox } from '../components/audio/MusicBoxProvider';
+import { EqualizerBars } from '../components/audio/MusicBoxSheet';
+import { useCelebration } from '../components/ui/CelebrationOverlay';
 import { ProfileEditorSheet } from '../components/home/ProfileEditorSheet';
 import { TimeCapsuleSheet } from '../components/home/TimeCapsuleSheet';
 import { MonthiversaryCardSheet } from '../components/share/MonthiversaryCardSheet';
@@ -71,6 +75,8 @@ export function HomePage({
   onOpenStorybook,
 }: HomePageProps) {
   const { showToast } = useToast();
+  const { celebrate } = useCelebration();
+  const { openDrawer: openMusicDrawer, isPlaying: isMusicPlaying } = useMusicBox();
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [editCapsuleOpen, setEditCapsuleOpen] = useState(false);
   const [shareCardOpen, setShareCardOpen] = useState(false);
@@ -140,6 +146,27 @@ export function HomePage({
               'radial-gradient(circle, var(--accent-sage-soft) 0%, transparent 70%)',
           }}
         />
+        <span
+          aria-hidden="true"
+          className="animate-twinkle pointer-events-none absolute right-5 top-4 text-sm"
+          style={{ color: 'var(--accent-gold)' }}
+        >
+          ✦
+        </span>
+        <span
+          aria-hidden="true"
+          className="animate-twinkle pointer-events-none absolute right-12 top-9 text-[10px]"
+          style={{ color: 'var(--accent-peach)', animationDelay: '1.1s' }}
+        >
+          ✦
+        </span>
+        <span
+          aria-hidden="true"
+          className="animate-twinkle pointer-events-none absolute left-5 top-5 text-[11px]"
+          style={{ color: 'var(--accent-sage)', animationDelay: '2s' }}
+        >
+          ✦
+        </span>
         <div className="relative flex flex-col items-center text-center sm:flex-row sm:items-center sm:gap-5 sm:text-left">
           <div className="relative shrink-0">
             <div
@@ -241,8 +268,20 @@ export function HomePage({
 
         {/* Monthiversary Countdown Strip */}
         {age.valid && age.nextMonthiversaryDate && (
-          <div
-            className="mt-5 flex items-center justify-between gap-3 rounded-2xl px-4 py-3"
+          <button
+            type="button"
+            onClick={() => {
+              if (age.isMonthiversaryToday) {
+                playMilestoneFanfare();
+                celebrate('stars');
+              } else {
+                playTap();
+                setShareCardOpen(true);
+              }
+            }}
+            className={`mt-5 flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left transition-transform active:scale-[0.99] ${
+              age.isMonthiversaryToday ? 'animate-shimmer-glow' : ''
+            }`}
             style={{ backgroundColor: 'var(--accent-sage-soft)' }}
           >
             <div className="flex items-center gap-2.5">
@@ -255,7 +294,7 @@ export function HomePage({
                 </p>
                 <p className="text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
                   {age.isMonthiversaryToday
-                    ? `Prochain : ${age.nextMonthNumber} mois le ${formatFrenchDate(age.nextMonthiversaryDate)}`
+                    ? `Touchez pour fêter · prochain : ${age.nextMonthNumber} mois le ${formatFrenchDate(age.nextMonthiversaryDate)}`
                     : `Le ${formatFrenchDate(age.nextMonthiversaryDate)}`}
                 </p>
               </div>
@@ -271,13 +310,16 @@ export function HomePage({
                 ? 'Aujourd’hui'
                 : `J-${age.daysUntilNextMonthiversary}`}
             </span>
-          </div>
+          </button>
         )}
 
         <div className="mt-3 flex justify-center sm:justify-end">
           <button
             type="button"
-            onClick={() => setShareCardOpen(true)}
+            onClick={() => {
+              playTap();
+              setShareCardOpen(true);
+            }}
             className="btn-secondary px-3.5 py-1.5 text-xs"
           >
             <Share2 className="h-3.5 w-3.5" style={{ color: 'var(--accent-sage)' }} />
@@ -287,33 +329,62 @@ export function HomePage({
       </section>
 
       {/* Quick Discovery Shortcuts */}
-      <section className="grid grid-cols-3 gap-2" aria-label="Raccourcis">
+      <section className="grid grid-cols-4 gap-2" aria-label="Raccourcis">
         <button
           type="button"
-          onClick={onOpenSearch}
-          className="paper-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold transition-transform active:scale-95"
+          onClick={() => {
+            playTap();
+            onOpenSearch();
+          }}
+          className="paper-card flex flex-col items-center justify-center gap-1 px-1.5 py-2.5 text-[10px] font-semibold transition-transform active:scale-95"
           style={{ color: 'var(--ink-primary)' }}
         >
-          <Search className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-sage)' }} />
+          <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-sage)' }} />
           <span className="truncate">Rechercher</span>
         </button>
         <button
           type="button"
-          onClick={onOpenAlbum}
-          className="paper-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold transition-transform active:scale-95"
+          onClick={() => {
+            playTap();
+            onOpenAlbum();
+          }}
+          className="paper-card flex flex-col items-center justify-center gap-1 px-1.5 py-2.5 text-[10px] font-semibold transition-transform active:scale-95"
           style={{ color: 'var(--ink-primary)' }}
         >
-          <Images className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-slate)' }} />
+          <Images className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-slate)' }} />
           <span className="truncate">Album</span>
         </button>
         <button
           type="button"
-          onClick={onOpenStorybook}
-          className="paper-card flex items-center justify-center gap-1.5 px-2.5 py-2.5 text-xs font-semibold transition-transform active:scale-95"
+          onClick={() => {
+            playTap();
+            onOpenStorybook();
+          }}
+          className="paper-card flex flex-col items-center justify-center gap-1 px-1.5 py-2.5 text-[10px] font-semibold transition-transform active:scale-95"
           style={{ color: 'var(--ink-primary)' }}
         >
-          <BookOpen className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-peach-ink)' }} />
+          <BookOpen className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-peach-ink)' }} />
           <span className="truncate">Petit livre</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            playTap();
+            openMusicDrawer();
+          }}
+          className="paper-card flex flex-col items-center justify-center gap-1 px-1.5 py-2.5 text-[10px] font-semibold transition-transform active:scale-95"
+          style={{
+            backgroundColor: isMusicPlaying ? 'var(--accent-sage-soft)' : 'var(--bg-card)',
+            color: isMusicPlaying ? 'var(--accent-sage)' : 'var(--ink-primary)',
+            borderColor: isMusicPlaying ? 'var(--accent-sage)' : 'var(--border-soft)',
+          }}
+        >
+          {isMusicPlaying ? (
+            <EqualizerBars active />
+          ) : (
+            <Music className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-gold-ink)' }} />
+          )}
+          <span className="truncate">Berceuses</span>
         </button>
       </section>
 
@@ -322,7 +393,8 @@ export function HomePage({
         <button
           type="button"
           onClick={() => onNavigate('evolution')}
-          className="paper-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          className="paper-card stagger-item flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          style={{ animationDelay: '0.04s' }}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
@@ -352,7 +424,8 @@ export function HomePage({
         <button
           type="button"
           onClick={() => onNavigate('journal')}
-          className="paper-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          className="paper-card stagger-item flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          style={{ animationDelay: '0.1s' }}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
@@ -381,7 +454,8 @@ export function HomePage({
         <button
           type="button"
           onClick={() => onNavigate('journal')}
-          className="paper-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          className="paper-card stagger-item flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          style={{ animationDelay: '0.16s' }}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
@@ -419,7 +493,8 @@ export function HomePage({
         <button
           type="button"
           onClick={() => onNavigate('settings')}
-          className="paper-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          className="paper-card stagger-item flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.98]"
+          style={{ animationDelay: '0.22s' }}
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>

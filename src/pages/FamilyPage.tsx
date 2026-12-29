@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { db, deletePhotoIfUnused } from '../db/database';
 import { calculateBabyAge, formatFrenchDate, formatFrenchShortDate } from '../lib/dates';
+import { playEnvelopeOpen, playEnvelopeSeal } from '../lib/soundEngine';
 import type {
   AppSettings,
   BabyProfile,
@@ -24,6 +25,7 @@ import { FamilyTreeView } from '../components/family/FamilyTreeView';
 import { GuestbookEditorSheet } from '../components/family/GuestbookEditorSheet';
 import { GuestKioskModal } from '../components/family/GuestKioskModal';
 import { RelativeEditorSheet } from '../components/family/RelativeEditorSheet';
+import { useCelebration } from '../components/ui/CelebrationOverlay';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { PhotoImage } from '../components/ui/PhotoImage';
 import { useToast } from '../components/ui/Toast';
@@ -42,6 +44,7 @@ export function FamilyPage({
   settings,
 }: FamilyPageProps) {
   const { showToast } = useToast();
+  const { celebrate } = useCelebration();
   const [subTab, setSubTab] = useState<'relatives' | 'guestbook'>('relatives');
   const [familyView, setFamilyView] = useState<'grid' | 'tree'>('grid');
   const [kioskOpen, setKioskOpen] = useState(false);
@@ -65,8 +68,14 @@ export function FamilyPage({
   const toggleReveal = (id: string) => {
     setRevealedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (next.has(id)) {
+        next.delete(id);
+        playEnvelopeSeal();
+      } else {
+        next.add(id);
+        playEnvelopeOpen();
+        celebrate('stars');
+      }
       return next;
     });
   };
@@ -440,7 +449,7 @@ export function FamilyPage({
                     {entry.sealed && !isRevealed ? (
                       <div className="mt-3 flex flex-col items-center gap-2 rounded-2xl px-3 py-4 text-center">
                         <span
-                          className="flex h-10 w-10 items-center justify-center rounded-full"
+                          className="animate-shimmer-glow flex h-10 w-10 items-center justify-center rounded-full"
                           style={{
                             backgroundColor: 'var(--bg-card)',
                             color: 'var(--accent-gold-ink)',
@@ -470,7 +479,7 @@ export function FamilyPage({
                         </button>
                       </div>
                     ) : (
-                      <div className="mt-3 space-y-2.5">
+                      <div className="animate-envelope-reveal mt-3 space-y-2.5">
                         <p
                           className="whitespace-pre-line text-sm leading-relaxed"
                           style={{ color: 'var(--ink-primary)' }}
