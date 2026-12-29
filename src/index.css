@@ -1,0 +1,339 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf8f5;
+  --bg-card: #ffffff;
+  --bg-subtle: #f3efe9;
+  --bg-elevated: #fffdf9;
+  --ink-primary: #2e3436;
+  --ink-secondary: #5f6a6c;
+  --ink-muted: #889395;
+
+  --accent-sage: #6b9080;
+  --accent-sage-hover: #5a7d6e;
+  --accent-sage-soft: #ebf2ee;
+
+  --accent-slate: #5c85a3;
+  --accent-slate-soft: #eaf1f6;
+
+  --accent-peach: #e0a890;
+  --accent-peach-ink: #b36f54;
+  --accent-peach-soft: #faf0eb;
+
+  --accent-gold: #d4a857;
+  --accent-gold-ink: #966f26;
+  --accent-gold-soft: #fbf5e8;
+
+  --accent-rose: #c98a8b;
+  --accent-rose-soft: #f9efef;
+
+  --border-soft: rgba(46, 52, 54, 0.08);
+  --border-medium: rgba(46, 52, 54, 0.14);
+
+  --shadow-card: 0 2px 14px rgba(46, 52, 54, 0.045), 0 1px 2px rgba(46, 52, 54, 0.03);
+  --shadow-float: 0 12px 32px rgba(46, 52, 54, 0.12), 0 2px 8px rgba(46, 52, 54, 0.06);
+
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme='dark'] {
+  --bg-canvas: #191e1d;
+  --bg-card: #222927;
+  --bg-subtle: #2b3331;
+  --bg-elevated: #27302e;
+  --ink-primary: #f2efea;
+  --ink-secondary: #b5beb9;
+  --ink-muted: #86918c;
+
+  --accent-sage: #89b09e;
+  --accent-sage-hover: #9bc0af;
+  --accent-sage-soft: rgba(137, 176, 158, 0.16);
+
+  --accent-slate: #7ea8c7;
+  --accent-slate-soft: rgba(126, 168, 199, 0.16);
+
+  --accent-peach: #e7b6a0;
+  --accent-peach-ink: #f0c2ad;
+  --accent-peach-soft: rgba(231, 182, 160, 0.16);
+
+  --accent-gold: #e1bc72;
+  --accent-gold-ink: #edd095;
+  --accent-gold-soft: rgba(225, 188, 114, 0.16);
+
+  --accent-rose: #dca3a4;
+  --accent-rose-soft: rgba(220, 163, 164, 0.16);
+
+  --border-soft: rgba(242, 239, 234, 0.09);
+  --border-medium: rgba(242, 239, 234, 0.16);
+
+  --shadow-card: 0 2px 16px rgba(0, 0, 0, 0.24);
+  --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.42);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.paper-card-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  border-radius: 1.25rem;
+}
+
+.paper-input {
+  width: 100%;
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-soft);
+  border-radius: 0.9rem;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.paper-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.paper-input:focus {
+  outline: none;
+  background-color: var(--bg-card);
+  border-color: var(--accent-sage);
+  box-shadow: 0 0 0 3px var(--accent-sage-soft);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--accent-sage);
+  color: #ffffff;
+  border-radius: 9999px;
+  padding: 0.68rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-sage-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-soft);
+  border-radius: 9999px;
+  padding: 0.62rem 1.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-medium);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Custom subtle scrollbars for filter strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle paper surface grain for stationery feel */
+.stationery-bg {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(107, 144, 128, 0.055), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(224, 168, 144, 0.07), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(92, 133, 163, 0.045), transparent 45%);
+}
+
+[data-theme='dark'] .stationery-bg {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(137, 176, 158, 0.08), transparent 45%),
+    radial-gradient(circle at 85% 0%, rgba(231, 182, 160, 0.06), transparent 40%);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUpSheet {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out both;
+}
+
+.animate-sheet-up {
+  animation: slideUpSheet 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-reveal {
+  animation: pageReveal 0.28s ease-out both;
+}
+
+/* Envelope pattern for sealed 18th birthday letters */
+.sealed-envelope-card {
+  background: linear-gradient(145deg, var(--accent-gold-soft), var(--bg-card) 75%);
+  border: 1px dashed rgba(212, 168, 87, 0.55);
+}
+
+/* Print / Export PDF Styling */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #2e3436 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    background: #ffffff !important;
+    color: #2e3436 !important;
+  }
+
+  .print-cover {
+    min-height: 255mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    border: 1.5px solid #d9d3c9;
+    border-radius: 16px;
+    padding: 32px;
+    background: #faf8f5 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-section {
+    page-break-inside: auto;
+    margin-bottom: 18px;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #e4dfd7;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #ffffff !important;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="30" fill="#FAF8F5"/>
+  <circle cx="64" cy="66" r="42" stroke="#6B9080" stroke-width="2.5" stroke-dasharray="6 4" opacity="0.75"/>
+  <circle cx="64" cy="66" r="35" stroke="#6B9080" stroke-width="1.2" opacity="0.35"/>
+  <path d="M64 16l2.4 5.2 5.6.8-4 4 .9 5.6-4.9-2.7-4.9 2.7.9-5.6-4-4 5.6-.8L64 16z" fill="#E0A890"/>
+  <text x="64" y="81" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="500" fill="#2E3436">M</text>
+</svg>
